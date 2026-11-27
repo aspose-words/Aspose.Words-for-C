@@ -1,9 +1,4 @@
-// Copyright (c) 2001-2026 Aspose Pty Ltd. All Rights Reserved.
-// This file is part of Aspose.Words. The source code in this file
-// is only intended as a supplement to the documentation, and is provided
-// "as is", without warranty of any kind, either expressed or implied.
-//////////////////////////////////////////////////////////////////////////
-#include "ExShape.h"
+﻿#include "ExShape.h"
 
 #include <testing/test_predicates.h>
 #include <system/type_info.h>
@@ -12,7 +7,6 @@
 #include <system/test_tools/compare.h>
 #include <system/object_ext.h>
 #include <system/linq/enumerable.h>
-#include <system/io/stream.h>
 #include <system/io/path.h>
 #include <system/io/memory_stream.h>
 #include <system/io/file_stream.h>
@@ -23,15 +17,14 @@
 #include <system/func.h>
 #include <system/exceptions.h>
 #include <system/enumerator_adapter.h>
-#include <system/enum_helpers.h>
 #include <system/enum.h>
-#include <system/details/dispose_guard.h>
 #include <system/convert.h>
+#include <system/console.h>
 #include <system/collections/list.h>
 #include <system/collections/ienumerable.h>
 #include <system/array.h>
+#include <system/action.h>
 #include <iostream>
-#include <gtest/gtest.h>
 #include <functional>
 #include <drawing/size_f.h>
 #include <drawing/size.h>
@@ -39,7 +32,6 @@
 #include <drawing/rectangle.h>
 #include <drawing/point_f.h>
 #include <drawing/point.h>
-#include <cstdint>
 #include <Aspose.Words.Cpp/RW/Ole/ActiveX/Forms2/TextBoxControl.h>
 #include <Aspose.Words.Cpp/RW/Ole/ActiveX/Forms2/OptionButtonControl.h>
 #include <Aspose.Words.Cpp/RW/Ole/ActiveX/Forms2/CommandButtonControl.h>
@@ -56,6 +48,7 @@
 #include <Aspose.Words.Cpp/Model/Text/HeightRule.h>
 #include <Aspose.Words.Cpp/Model/Text/Font.h>
 #include <Aspose.Words.Cpp/Model/Tables/TableCollection.h>
+#include <Aspose.Words.Cpp/Model/Tables/Table.h>
 #include <Aspose.Words.Cpp/Model/Tables/RowFormat.h>
 #include <Aspose.Words.Cpp/Model/Tables/Row.h>
 #include <Aspose.Words.Cpp/Model/Tables/Cell.h>
@@ -187,7 +180,7 @@ Aspose::Words::VisitorAction ExShape::ShapeAppearancePrinter::VisitShapeStart(Sy
     
     if (shape->get_Stroked())
     {
-        ASPOSE_EXPECT_EQ(shape->get_Stroke()->get_Color(), shape->get_StrokeColor());
+        ASPOSE_EXPECT_EQ(shape->get_StrokeColor(), shape->get_Stroke()->get_Color());
         AppendLine(System::String::Format(u"Stroke colors: {0}, {1}", shape->get_Stroke()->get_Color(), shape->get_Stroke()->get_Color2()));
         AppendLine(System::String::Format(u"Stroke weight: {0}", shape->get_StrokeWeight()));
     }
@@ -207,7 +200,7 @@ Aspose::Words::VisitorAction ExShape::ShapeAppearancePrinter::VisitShapeStart(Sy
         AppendLine(System::String::Format(u"Found signature line for: {0}, {1}", shape->get_SignatureLine()->get_Signer(), shape->get_SignatureLine()->get_SignerTitle()));
     }
     
-    return Aspose::Words::VisitorAction::Continue;
+    return VisitorAction::Continue;
 }
 
 Aspose::Words::VisitorAction ExShape::ShapeAppearancePrinter::VisitShapeEnd(System::SharedPtr<Aspose::Words::Drawing::Shape> shape)
@@ -216,7 +209,7 @@ Aspose::Words::VisitorAction ExShape::ShapeAppearancePrinter::VisitShapeEnd(Syst
     mShapesVisited++;
     AppendLine(System::String::Format(u"End of {0}", shape->get_ShapeType()));
     
-    return Aspose::Words::VisitorAction::Continue;
+    return VisitorAction::Continue;
 }
 
 Aspose::Words::VisitorAction ExShape::ShapeAppearancePrinter::VisitGroupShapeStart(System::SharedPtr<Aspose::Words::Drawing::GroupShape> groupShape)
@@ -224,7 +217,7 @@ Aspose::Words::VisitorAction ExShape::ShapeAppearancePrinter::VisitGroupShapeSta
     AppendLine(System::String::Format(u"Shape group found: {0}", groupShape->get_ShapeType()));
     mTextIndentLevel++;
     
-    return Aspose::Words::VisitorAction::Continue;
+    return VisitorAction::Continue;
 }
 
 Aspose::Words::VisitorAction ExShape::ShapeAppearancePrinter::VisitGroupShapeEnd(System::SharedPtr<Aspose::Words::Drawing::GroupShape> groupShape)
@@ -232,7 +225,7 @@ Aspose::Words::VisitorAction ExShape::ShapeAppearancePrinter::VisitGroupShapeEnd
     mTextIndentLevel--;
     AppendLine(System::String::Format(u"End of {0}", groupShape->get_ShapeType()));
     
-    return Aspose::Words::VisitorAction::Continue;
+    return VisitorAction::Continue;
 }
 
 
@@ -245,7 +238,7 @@ System::SharedPtr<Aspose::Words::Drawing::Shape> ExShape::AppendWordArt(System::
     // These types will have "WordArt object" in the description,
     // and their enumerator constant names will all start with "Text".
     auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, wordArtShapeType);
-    shape->set_WrapType(Aspose::Words::Drawing::WrapType::Inline);
+    shape->set_WrapType(WrapType::Inline);
     shape->set_Width(shapeWidth);
     shape->set_Height(shapeHeight);
     shape->set_FillColor(wordArtFill);
@@ -261,44 +254,43 @@ System::SharedPtr<Aspose::Words::Drawing::Shape> ExShape::AppendWordArt(System::
 
 void ExShape::TestInsertTextPaths(System::String filename)
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(filename);
-    System::SharedPtr<System::Collections::Generic::List<System::SharedPtr<Aspose::Words::Drawing::Shape>>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToList();
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(filename));
+    System::SharedPtr<System::Collections::Generic::List<System::SharedPtr<Aspose::Words::Drawing::Shape>>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToList();
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextPlainText, System::String::Empty, 480, 24, 0.0, 0.0, shapes->idx_get(0));
+    TestUtil::VerifyShape(ShapeType::TextPlainText, System::String::Empty, 480, 24, 0.0, 0.0, shapes->idx_get(0));
     ASSERT_TRUE(shapes->idx_get(0)->get_TextPath()->get_Bold());
     ASSERT_TRUE(shapes->idx_get(0)->get_TextPath()->get_Italic());
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextPlainText, System::String::Empty, 150, 24, 0.0, 0.0, shapes->idx_get(1));
+    TestUtil::VerifyShape(ShapeType::TextPlainText, System::String::Empty, 150, 24, 0.0, 0.0, shapes->idx_get(1));
     ASSERT_TRUE(shapes->idx_get(1)->get_TextPath()->get_On());
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextPlainText, System::String::Empty, 150, 24, 0.0, 0.0, shapes->idx_get(2));
+    TestUtil::VerifyShape(ShapeType::TextPlainText, System::String::Empty, 150, 24, 0.0, 0.0, shapes->idx_get(2));
     ASSERT_FALSE(shapes->idx_get(2)->get_TextPath()->get_On());
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextPlainText, System::String::Empty, 90, 24, 0.0, 0.0, shapes->idx_get(3));
+    TestUtil::VerifyShape(ShapeType::TextPlainText, System::String::Empty, 90, 24, 0.0, 0.0, shapes->idx_get(3));
     ASSERT_TRUE(shapes->idx_get(3)->get_TextPath()->get_Kerning());
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextPlainText, System::String::Empty, 100, 24, 0.0, 0.0, shapes->idx_get(4));
+    TestUtil::VerifyShape(ShapeType::TextPlainText, System::String::Empty, 100, 24, 0.0, 0.0, shapes->idx_get(4));
     ASSERT_FALSE(shapes->idx_get(4)->get_TextPath()->get_Kerning());
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextCascadeDown, System::String::Empty, 120, 24, 0.0, 0.0, shapes->idx_get(5));
-    ASSERT_NEAR(0.1, shapes->idx_get(5)->get_TextPath()->get_Spacing(), 0.01);
+    TestUtil::VerifyShape(ShapeType::TextCascadeDown, System::String::Empty, 120, 24, 0.0, 0.0, shapes->idx_get(5));
+    ASSERT_NEAR(shapes->idx_get(5)->get_TextPath()->get_Spacing(), 0.1, 0.01);
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextWave, System::String::Empty, 200, 36, 0.0, 0.0, shapes->idx_get(6));
+    TestUtil::VerifyShape(ShapeType::TextWave, System::String::Empty, 200, 36, 0.0, 0.0, shapes->idx_get(6));
     ASSERT_TRUE(shapes->idx_get(6)->get_TextPath()->get_RotateLetters());
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextSlantUp, System::String::Empty, 300, 24, 0.0, 0.0, shapes->idx_get(7));
+    TestUtil::VerifyShape(ShapeType::TextSlantUp, System::String::Empty, 300, 24, 0.0, 0.0, shapes->idx_get(7));
     ASSERT_TRUE(shapes->idx_get(7)->get_TextPath()->get_SameLetterHeights());
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextPlainText, System::String::Empty, 160, 24, 0.0, 0.0, shapes->idx_get(8));
+    TestUtil::VerifyShape(ShapeType::TextPlainText, System::String::Empty, 160, 24, 0.0, 0.0, shapes->idx_get(8));
     ASSERT_TRUE(shapes->idx_get(8)->get_TextPath()->get_FitShape());
-    ASPOSE_ASSERT_EQ(24.0, shapes->idx_get(8)->get_TextPath()->get_Size());
+    ASPOSE_ASSERT_EQ(shapes->idx_get(8)->get_TextPath()->get_Size(), 24.0);
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextPlainText, System::String::Empty, 160, 24, 0.0, 0.0, shapes->idx_get(9));
+    TestUtil::VerifyShape(ShapeType::TextPlainText, System::String::Empty, 160, 24, 0.0, 0.0, shapes->idx_get(9));
     ASSERT_FALSE(shapes->idx_get(9)->get_TextPath()->get_FitShape());
-    ASPOSE_ASSERT_EQ(24.0, shapes->idx_get(9)->get_TextPath()->get_Size());
-    ASSERT_EQ(Aspose::Words::Drawing::TextPathAlignment::Right, shapes->idx_get(9)->get_TextPath()->get_TextPathAlignment());
+    ASPOSE_ASSERT_EQ(shapes->idx_get(9)->get_TextPath()->get_Size(), 24.0);
+    ASSERT_EQ(shapes->idx_get(9)->get_TextPath()->get_TextPathAlignment(), TextPathAlignment::Right);
 }
-
 
 namespace gtest_test
 {
@@ -340,7 +332,7 @@ void ExShape::AltText()
     //ExSummary:Shows how to use a shape's alternative text.
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Cube, 150, 150);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Cube, static_cast<double>(150), static_cast<double>(150));
     shape->set_Name(u"MyCube");
     
     shape->set_AlternativeText(u"Alt text for MyCube.");
@@ -356,20 +348,20 @@ void ExShape::AltText()
     System::IO::File::Delete(get_ArtifactsDir() + u"Shape.AltText.001.png");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.AltText.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.AltText.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Cube, u"MyCube", 150.0, 150.0, 0, 0, shape);
-    ASSERT_EQ(u"Alt text for MyCube.", shape->get_AlternativeText());
-    ASSERT_EQ(u"Times New Roman", shape->get_Font()->get_Name());
+    TestUtil::VerifyShape(ShapeType::Cube, u"MyCube", 150.0, 150.0, 0, 0, shape);
+    ASSERT_EQ(shape->get_AlternativeText(), u"Alt text for MyCube.");
+    ASSERT_EQ(shape->get_Font()->get_Name(), u"Times New Roman");
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.AltText.html");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.AltText.html"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Image, System::String::Empty, 151.5, 151.5, 0, 0, shape);
-    ASSERT_EQ(u"Alt text for MyCube.", shape->get_AlternativeText());
+    TestUtil::VerifyShape(ShapeType::Image, System::String::Empty, 151.5, 151.5, 0, 0, shape);
+    ASSERT_EQ(shape->get_AlternativeText(), u"Alt text for MyCube.");
     
-    Aspose::Words::ApiExamples::TestUtil::FileContainsString(System::String(u"<img src=\"Shape.AltText.001.png\" width=\"202\" height=\"202\" alt=\"Alt text for MyCube.\" ") + u"style=\"-aw-left-pos:0pt; -aw-rel-hpos:column; -aw-rel-vpos:paragraph; -aw-top-pos:0pt; -aw-wrap-type:inline\" />", get_ArtifactsDir() + u"Shape.AltText.html");
+    TestUtil::FileContainsString(System::String(u"<img src=\"Shape.AltText.001.png\" width=\"202\" height=\"202\" alt=\"Alt text for MyCube.\" ") + u"style=\"-aw-left-pos:0pt; -aw-rel-hpos:column; -aw-rel-vpos:paragraph; -aw-top-pos:0pt; -aw-wrap-type:inline\" />", get_ArtifactsDir() + u"Shape.AltText.html");
 }
 
 namespace gtest_test
@@ -393,7 +385,7 @@ void ExShape::Font(bool hideShape)
     
     builder->Writeln(u"Hello world!");
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 300, 50);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::TextBox, static_cast<double>(300), static_cast<double>(50));
     builder->MoveTo(shape->get_LastParagraph());
     builder->Write(u"This text is inside the text box.");
     
@@ -407,7 +399,7 @@ void ExShape::Font(bool hideShape)
     {
         shape->get_Font()->set_HighlightColor(System::Drawing::Color::get_LightGray());
         shape->get_Font()->set_Color(System::Drawing::Color::get_Red());
-        shape->get_Font()->set_Underline(Aspose::Words::Underline::Dash);
+        shape->get_Font()->set_Underline(Underline::Dash);
     }
     
     // Move the builder out of the text box back into the main document.
@@ -418,27 +410,27 @@ void ExShape::Font(bool hideShape)
     doc->Save(get_ArtifactsDir() + u"Shape.Font.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Font.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Font.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASPOSE_ASSERT_EQ(hideShape, shape->get_Font()->get_Hidden());
+    ASPOSE_ASSERT_EQ(shape->get_Font()->get_Hidden(), hideShape);
     
     if (hideShape)
     {
-        ASSERT_EQ(System::Drawing::Color::Empty.ToArgb(), shape->get_Font()->get_HighlightColor().ToArgb());
-        ASSERT_EQ(System::Drawing::Color::Empty.ToArgb(), shape->get_Font()->get_Color().ToArgb());
-        ASSERT_EQ(Aspose::Words::Underline::None, shape->get_Font()->get_Underline());
+        ASSERT_EQ(shape->get_Font()->get_HighlightColor().ToArgb(), System::Drawing::Color::Empty.ToArgb());
+        ASSERT_EQ(shape->get_Font()->get_Color().ToArgb(), System::Drawing::Color::Empty.ToArgb());
+        ASSERT_EQ(shape->get_Font()->get_Underline(), Underline::None);
     }
     else
     {
-        ASSERT_EQ(System::Drawing::Color::get_Silver().ToArgb(), shape->get_Font()->get_HighlightColor().ToArgb());
-        ASSERT_EQ(System::Drawing::Color::get_Red().ToArgb(), shape->get_Font()->get_Color().ToArgb());
-        ASSERT_EQ(Aspose::Words::Underline::Dash, shape->get_Font()->get_Underline());
+        ASSERT_EQ(shape->get_Font()->get_HighlightColor().ToArgb(), System::Drawing::Color::get_Silver().ToArgb());
+        ASSERT_EQ(shape->get_Font()->get_Color().ToArgb(), System::Drawing::Color::get_Red().ToArgb());
+        ASSERT_EQ(shape->get_Font()->get_Underline(), Underline::Dash);
     }
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, u"TextBox 100002", 300.0, 50.0, 0, 0, shape);
-    ASSERT_EQ(u"This text is inside the text box.", shape->GetText().Trim());
-    ASSERT_EQ(u"Hello world!\rThis text is inside the text box.\r\rThis text is outside the text box.", doc->GetText().Trim());
+    TestUtil::VerifyShape(ShapeType::TextBox, u"TextBox 100002", 300.0, 50.0, 0, 0, shape);
+    ASSERT_EQ(shape->GetText().Trim(), u"This text is inside the text box.");
+    ASSERT_EQ(doc->GetText().Trim(), u"Hello world!\rThis text is inside the text box.\r\rThis text is outside the text box.");
 }
 
 namespace gtest_test
@@ -488,13 +480,13 @@ void ExShape::Rotate()
     doc->Save(get_ArtifactsDir() + u"Shape.Rotate.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Rotate.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Rotate.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Image, System::String::Empty, 300.0, 300.0, 0, 0, shape);
+    TestUtil::VerifyShape(ShapeType::Image, System::String::Empty, 300.0, 300.0, 0, 0, shape);
     ASSERT_TRUE(shape->get_CanHaveImage());
     ASSERT_TRUE(shape->get_HasImage());
-    ASPOSE_ASSERT_EQ(45.0, shape->get_Rotation());
+    ASPOSE_ASSERT_EQ(shape->get_Rotation(), 45.0);
 }
 
 namespace gtest_test
@@ -519,8 +511,8 @@ void ExShape::Coordinates()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // Insert a rectangle and, get the text to wrap tightly around its bounds.
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 150, 150);
-    shape->set_WrapType(Aspose::Words::Drawing::WrapType::Tight);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(150), static_cast<double>(150));
+    shape->set_WrapType(WrapType::Tight);
     
     // Set the minimum distance between the shape and surrounding text to 40pt from all sides.
     shape->set_DistanceTop(40);
@@ -540,15 +532,15 @@ void ExShape::Coordinates()
     doc->Save(get_ArtifactsDir() + u"Shape.Coordinates.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Coordinates.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Coordinates.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, u"Rectangle 100002", 150.0, 150.0, 75.0, 150.0, shape);
-    ASPOSE_ASSERT_EQ(40.0, shape->get_DistanceBottom());
-    ASPOSE_ASSERT_EQ(40.0, shape->get_DistanceLeft());
-    ASPOSE_ASSERT_EQ(40.0, shape->get_DistanceRight());
-    ASPOSE_ASSERT_EQ(40.0, shape->get_DistanceTop());
-    ASPOSE_ASSERT_EQ(60.0, shape->get_Rotation());
+    TestUtil::VerifyShape(ShapeType::Rectangle, u"Rectangle 100002", 150.0, 150.0, 75.0, 150.0, shape);
+    ASPOSE_ASSERT_EQ(shape->get_DistanceBottom(), 40.0);
+    ASPOSE_ASSERT_EQ(shape->get_DistanceLeft(), 40.0);
+    ASPOSE_ASSERT_EQ(shape->get_DistanceRight(), 40.0);
+    ASPOSE_ASSERT_EQ(shape->get_DistanceTop(), 40.0);
+    ASPOSE_ASSERT_EQ(shape->get_Rotation(), 60.0);
 }
 
 namespace gtest_test
@@ -575,23 +567,23 @@ void ExShape::GroupShape()
     // select all the other child shapes within this group and allow us to scale and move all the shapes at once.
     auto group = System::MakeObject<Aspose::Words::Drawing::GroupShape>(doc);
     
-    ASSERT_EQ(Aspose::Words::Drawing::WrapType::None, group->get_WrapType());
+    ASSERT_EQ(group->get_WrapType(), WrapType::None);
     
     // Create a 400pt x 400pt group shape and place it at the document's floating shape coordinate origin.
-    group->set_Bounds(System::Drawing::RectangleF(0.0f, 0.0f, 400.0f, 400.0f));
+    group->set_Bounds(System::Drawing::RectangleF(static_cast<float>(0.0f), static_cast<float>(0.0f), static_cast<float>(400.0f), static_cast<float>(400.0f)));
     
-    // Set the group's internal coordinate plane size to 500 x 500pt. 
+    // Set the group's internal coordinate plane size to 500 x 500pt.
     // The top left corner of the group will have an x and y coordinate of (0, 0),
     // and the bottom right corner will have an x and y coordinate of (500, 500).
     group->set_CoordSize(System::Drawing::Size(500, 500));
     
-    // Set the coordinates of the top left corner of the group to (-250, -250). 
+    // Set the coordinates of the top left corner of the group to (-250, -250).
     // The group's center will now have an x and y coordinate value of (0, 0),
     // and the bottom right corner will be at (250, 250).
     group->set_CoordOrigin(System::Drawing::Point(-250, -250));
     
     // Create a rectangle that will display the boundary of this group shape and add it to the group.
-    auto child1 = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Rectangle);
+    auto child1 = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Rectangle);
     child1->set_Width(group->get_CoordSize().get_Width());
     child1->set_Height(group->get_CoordSize().get_Height());
     child1->set_Left(group->get_CoordOrigin().get_X());
@@ -599,11 +591,11 @@ void ExShape::GroupShape()
     group->AppendChild<System::SharedPtr<Aspose::Words::Drawing::Shape>>(child1);
     
     // Once a shape is a part of a group shape, we can access it as a child node and then modify it.
-    (System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(Aspose::Words::NodeType::Shape, 0, true)))->get_Stroke()->set_DashStyle(Aspose::Words::Drawing::DashStyle::Dash);
+    (System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(NodeType::Shape, 0, true)))->get_Stroke()->set_DashStyle(DashStyle::Dash);
     
     // Create a small red star and insert it into the group.
     // Line up the shape with the group's coordinate origin, which we have moved to the center.
-    auto child2 = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Star);
+    auto child2 = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Star);
     child2->set_Width(20);
     child2->set_Height(20);
     child2->set_Left(-10);
@@ -615,7 +607,7 @@ void ExShape::GroupShape()
     // Newer shapes that we add to the group overlap older shapes. The light blue rectangle will partially overlap the red star,
     // and then the shape with the image will overlap the light blue rectangle, using it as a frame.
     // We cannot use the "ZOrder" properties of shapes to manipulate their arrangement within a group shape.
-    auto child3 = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Rectangle);
+    auto child3 = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Rectangle);
     child3->set_Width(250);
     child3->set_Height(250);
     child3->set_Left(-250);
@@ -623,19 +615,19 @@ void ExShape::GroupShape()
     child3->set_FillColor(System::Drawing::Color::get_LightBlue());
     group->AppendChild<System::SharedPtr<Aspose::Words::Drawing::Shape>>(child3);
     
-    auto child4 = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Image);
+    auto child4 = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Image);
     child4->set_Width(200);
     child4->set_Height(200);
     child4->set_Left(-225);
     child4->set_Top(-225);
     group->AppendChild<System::SharedPtr<Aspose::Words::Drawing::Shape>>(child4);
     
-    (System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(Aspose::Words::NodeType::Shape, 3, true)))->get_ImageData()->SetImage(get_ImageDir() + u"Logo.jpg");
+    (System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(NodeType::Shape, 3, true)))->get_ImageData()->SetImage(get_ImageDir() + u"Logo.jpg");
     
     // Insert a text box into the group shape. Set the "Left" property so that the text box's right edge
     // touches the right boundary of the group shape. Set the "Top" property so that the text box sits outside
     // the boundary of the group shape, with its top size lined up along the group shape's bottom margin.
-    auto child5 = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::TextBox);
+    auto child5 = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::TextBox);
     child5->set_Width(200);
     child5->set_Height(50);
     child5->set_Left(group->get_CoordSize().get_Width() + group->get_CoordOrigin().get_X() - 200);
@@ -644,24 +636,24 @@ void ExShape::GroupShape()
     
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     builder->InsertNode(group);
-    builder->MoveTo((System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(Aspose::Words::NodeType::Shape, 4, true)))->AppendChild<System::SharedPtr<Aspose::Words::Paragraph>>(System::MakeObject<Aspose::Words::Paragraph>(doc)));
+    builder->MoveTo((System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(NodeType::Shape, 4, true)))->AppendChild<System::SharedPtr<Aspose::Words::Paragraph>>(System::MakeObject<Aspose::Words::Paragraph>(doc)));
     builder->Write(u"Hello world!");
     
     doc->Save(get_ArtifactsDir() + u"Shape.GroupShape.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.GroupShape.docx");
-    group = System::ExplicitCast<Aspose::Words::Drawing::GroupShape>(doc->GetChild(Aspose::Words::NodeType::GroupShape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.GroupShape.docx"));
+    group = System::ExplicitCast<Aspose::Words::Drawing::GroupShape>(doc->GetChild(NodeType::GroupShape, 0, true));
     
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(0.0f, 0.0f, 400.0f, 400.0f), group->get_Bounds());
-    ASPOSE_ASSERT_EQ(System::Drawing::Size(500, 500), group->get_CoordSize());
-    ASPOSE_ASSERT_EQ(System::Drawing::Point(-250, -250), group->get_CoordOrigin());
+    ASPOSE_ASSERT_EQ(group->get_Bounds(), System::Drawing::RectangleF(static_cast<float>(0.0f), static_cast<float>(0.0f), static_cast<float>(400.0f), static_cast<float>(400.0f)));
+    ASPOSE_ASSERT_EQ(group->get_CoordSize(), System::Drawing::Size(500, 500));
+    ASPOSE_ASSERT_EQ(group->get_CoordOrigin(), System::Drawing::Point(-250, -250));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, System::String::Empty, 500.0, 500.0, -250.0, -250.0, System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(Aspose::Words::NodeType::Shape, 0, true)));
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Star, System::String::Empty, 20.0, 20.0, -10.0, -10.0, System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(Aspose::Words::NodeType::Shape, 1, true)));
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, System::String::Empty, 250.0, 250.0, -250.0, -250.0, System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(Aspose::Words::NodeType::Shape, 2, true)));
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Image, System::String::Empty, 200.0, 200.0, -225.0, -225.0, System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(Aspose::Words::NodeType::Shape, 3, true)));
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, System::String::Empty, 200.0, 50.0, 250.0, 50.0, System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(Aspose::Words::NodeType::Shape, 4, true)));
+    TestUtil::VerifyShape(ShapeType::Rectangle, System::String::Empty, 500.0, 500.0, -250.0, -250.0, System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(NodeType::Shape, 0, true)));
+    TestUtil::VerifyShape(ShapeType::Star, System::String::Empty, 20.0, 20.0, -10.0, -10.0, System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(NodeType::Shape, 1, true)));
+    TestUtil::VerifyShape(ShapeType::Rectangle, System::String::Empty, 250.0, 250.0, -250.0, -250.0, System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(NodeType::Shape, 2, true)));
+    TestUtil::VerifyShape(ShapeType::Image, System::String::Empty, 200.0, 200.0, -225.0, -225.0, System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(NodeType::Shape, 3, true)));
+    TestUtil::VerifyShape(ShapeType::TextBox, System::String::Empty, 200.0, 50.0, 250.0, 50.0, System::ExplicitCast<Aspose::Words::Drawing::Shape>(group->GetChild(NodeType::Shape, 4, true)));
 }
 
 namespace gtest_test
@@ -681,10 +673,10 @@ void ExShape::IsTopLevel()
     //ExSummary:Shows how to tell whether a shape is a part of a group shape.
     auto doc = System::MakeObject<Aspose::Words::Document>();
     
-    auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Rectangle);
+    auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Rectangle);
     shape->set_Width(200);
     shape->set_Height(200);
-    shape->set_WrapType(Aspose::Words::Drawing::WrapType::None);
+    shape->set_WrapType(WrapType::None);
     
     // A shape by default is not part of any group shape, and therefore has the "IsTopLevel" property set to "true".
     ASSERT_TRUE(shape->get_IsTopLevel());
@@ -719,36 +711,36 @@ void ExShape::LocalToParent()
     // Insert a group shape, and place it 100 points below and to the right of
     // the document's x and Y coordinate origin point.
     auto group = System::MakeObject<Aspose::Words::Drawing::GroupShape>(doc);
-    group->set_Bounds(System::Drawing::RectangleF(100.0f, 100.0f, 500.0f, 500.0f));
+    group->set_Bounds(System::Drawing::RectangleF(static_cast<float>(100.0f), static_cast<float>(100.0f), static_cast<float>(500.0f), static_cast<float>(500.0f)));
     
     // Use the "LocalToParent" method to determine that (0, 0) on the group's internal x and y coordinates
     // lies on (100, 100) of its parent shape's coordinate system. The group shape's parent is the document itself.
-    ASPOSE_ASSERT_EQ(System::Drawing::PointF(100.0f, 100.0f), group->LocalToParent(System::Drawing::PointF(0.0f, 0.0f)));
+    ASPOSE_ASSERT_EQ(group->LocalToParent(System::Drawing::PointF(static_cast<float>(0.0f), static_cast<float>(0.0f))), System::Drawing::PointF(static_cast<float>(100.0f), static_cast<float>(100.0f)));
     
     // By default, a shape's internal coordinate plane has the top left corner at (0, 0),
     // and the bottom right corner at (1000, 1000). Due to its size, our group shape covers an area of 500pt x 500pt
     // in the document's plane. This means that a movement of 1pt on the document's coordinate plane will translate
     // to a movement of 2pts on the group shape's coordinate plane.
-    ASPOSE_ASSERT_EQ(System::Drawing::PointF(150.0f, 150.0f), group->LocalToParent(System::Drawing::PointF(100.0f, 100.0f)));
-    ASPOSE_ASSERT_EQ(System::Drawing::PointF(200.0f, 200.0f), group->LocalToParent(System::Drawing::PointF(200.0f, 200.0f)));
-    ASPOSE_ASSERT_EQ(System::Drawing::PointF(250.0f, 250.0f), group->LocalToParent(System::Drawing::PointF(300.0f, 300.0f)));
+    ASPOSE_ASSERT_EQ(group->LocalToParent(System::Drawing::PointF(static_cast<float>(100.0f), static_cast<float>(100.0f))), System::Drawing::PointF(static_cast<float>(150.0f), static_cast<float>(150.0f)));
+    ASPOSE_ASSERT_EQ(group->LocalToParent(System::Drawing::PointF(static_cast<float>(200.0f), static_cast<float>(200.0f))), System::Drawing::PointF(static_cast<float>(200.0f), static_cast<float>(200.0f)));
+    ASPOSE_ASSERT_EQ(group->LocalToParent(System::Drawing::PointF(static_cast<float>(300.0f), static_cast<float>(300.0f))), System::Drawing::PointF(static_cast<float>(250.0f), static_cast<float>(250.0f)));
     
     // Move the group shape's x and y axis origin from the top left corner to the center.
     // This will offset the group's internal coordinates relative to the document's coordinates even further.
     group->set_CoordOrigin(System::Drawing::Point(-250, -250));
     
-    ASPOSE_ASSERT_EQ(System::Drawing::PointF(375.0f, 375.0f), group->LocalToParent(System::Drawing::PointF(300.0f, 300.0f)));
+    ASPOSE_ASSERT_EQ(group->LocalToParent(System::Drawing::PointF(static_cast<float>(300.0f), static_cast<float>(300.0f))), System::Drawing::PointF(static_cast<float>(375.0f), static_cast<float>(375.0f)));
     
     // Changing the scale of the coordinate plane will also affect relative locations.
     group->set_CoordSize(System::Drawing::Size(500, 500));
     
-    ASPOSE_ASSERT_EQ(System::Drawing::PointF(650.0f, 650.0f), group->LocalToParent(System::Drawing::PointF(300.0f, 300.0f)));
+    ASPOSE_ASSERT_EQ(group->LocalToParent(System::Drawing::PointF(static_cast<float>(300.0f), static_cast<float>(300.0f))), System::Drawing::PointF(static_cast<float>(650.0f), static_cast<float>(650.0f)));
     
     // If we wish to add a shape to this group while defining its location based on a location in the document,
     // we will need to first confirm a location in the group shape that will match the document's location.
-    ASPOSE_ASSERT_EQ(System::Drawing::PointF(700.0f, 700.0f), group->LocalToParent(System::Drawing::PointF(350.0f, 350.0f)));
+    ASPOSE_ASSERT_EQ(group->LocalToParent(System::Drawing::PointF(static_cast<float>(350.0f), static_cast<float>(350.0f))), System::Drawing::PointF(static_cast<float>(700.0f), static_cast<float>(700.0f)));
     
-    auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Rectangle);
+    auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Rectangle);
     shape->set_Width(100);
     shape->set_Height(100);
     shape->set_Left(700);
@@ -760,12 +752,12 @@ void ExShape::LocalToParent()
     doc->Save(get_ArtifactsDir() + u"Shape.LocalToParent.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.LocalToParent.docx");
-    group = System::ExplicitCast<Aspose::Words::Drawing::GroupShape>(doc->GetChild(Aspose::Words::NodeType::GroupShape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.LocalToParent.docx"));
+    group = System::ExplicitCast<Aspose::Words::Drawing::GroupShape>(doc->GetChild(NodeType::GroupShape, 0, true));
     
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(100.0f, 100.0f, 500.0f, 500.0f), group->get_Bounds());
-    ASPOSE_ASSERT_EQ(System::Drawing::Size(500, 500), group->get_CoordSize());
-    ASPOSE_ASSERT_EQ(System::Drawing::Point(-250, -250), group->get_CoordOrigin());
+    ASPOSE_ASSERT_EQ(group->get_Bounds(), System::Drawing::RectangleF(static_cast<float>(100.0f), static_cast<float>(100.0f), static_cast<float>(500.0f), static_cast<float>(500.0f)));
+    ASPOSE_ASSERT_EQ(group->get_CoordSize(), System::Drawing::Size(500, 500));
+    ASPOSE_ASSERT_EQ(group->get_CoordOrigin(), System::Drawing::Point(-250, -250));
 }
 
 namespace gtest_test
@@ -789,9 +781,9 @@ void ExShape::AnchorLocked(bool anchorLocked)
     builder->Writeln(u"Hello world!");
     
     builder->Write(u"Our shape will have an anchor attached to this paragraph.");
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 200, 160);
-    shape->set_WrapType(Aspose::Words::Drawing::WrapType::None);
-    builder->InsertBreak(Aspose::Words::BreakType::ParagraphBreak);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(200), static_cast<double>(160));
+    shape->set_WrapType(WrapType::None);
+    builder->InsertBreak(BreakType::ParagraphBreak);
     
     builder->Writeln(u"Hello again!");
     
@@ -806,10 +798,10 @@ void ExShape::AnchorLocked(bool anchorLocked)
     doc->Save(get_ArtifactsDir() + u"Shape.AnchorLocked.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.AnchorLocked.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.AnchorLocked.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASPOSE_ASSERT_EQ(anchorLocked, shape->get_AnchorLocked());
+    ASPOSE_ASSERT_EQ(shape->get_AnchorLocked(), anchorLocked);
 }
 
 namespace gtest_test
@@ -848,14 +840,14 @@ void ExShape::DeleteAllShapes()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // Insert two shapes along with a group shape with another shape inside it.
-    builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 400, 200);
-    builder->InsertShape(Aspose::Words::Drawing::ShapeType::Star, 300, 300);
+    builder->InsertShape(ShapeType::Rectangle, static_cast<double>(400), static_cast<double>(200));
+    builder->InsertShape(ShapeType::Star, static_cast<double>(300), static_cast<double>(300));
     
     auto group = System::MakeObject<Aspose::Words::Drawing::GroupShape>(doc);
-    group->set_Bounds(System::Drawing::RectangleF(100.0f, 50.0f, 200.0f, 100.0f));
+    group->set_Bounds(System::Drawing::RectangleF(static_cast<float>(100.0f), static_cast<float>(50.0f), static_cast<float>(200.0f), static_cast<float>(100.0f)));
     group->set_CoordOrigin(System::Drawing::Point(-1000, -500));
     
-    auto subShape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Cube);
+    auto subShape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Cube);
     subShape->set_Width(500);
     subShape->set_Height(700);
     subShape->set_Left(0);
@@ -864,23 +856,23 @@ void ExShape::DeleteAllShapes()
     group->AppendChild<System::SharedPtr<Aspose::Words::Drawing::Shape>>(subShape);
     builder->InsertNode(group);
     
-    ASSERT_EQ(3, doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->get_Count());
-    ASSERT_EQ(1, doc->GetChildNodes(Aspose::Words::NodeType::GroupShape, true)->get_Count());
+    ASSERT_EQ(doc->GetChildNodes(NodeType::Shape, true)->get_Count(), 3);
+    ASSERT_EQ(doc->GetChildNodes(NodeType::GroupShape, true)->get_Count(), 1);
     
     // Remove all Shape nodes from the document.
-    System::SharedPtr<Aspose::Words::NodeCollection> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true);
+    System::SharedPtr<Aspose::Words::NodeCollection> shapes = doc->GetChildNodes(NodeType::Shape, true);
     shapes->Clear();
     
     // All shapes are gone, but the group shape is still in the document.
-    ASSERT_EQ(1, doc->GetChildNodes(Aspose::Words::NodeType::GroupShape, true)->get_Count());
-    ASSERT_EQ(0, doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->get_Count());
+    ASSERT_EQ(doc->GetChildNodes(NodeType::GroupShape, true)->get_Count(), 1);
+    ASSERT_EQ(doc->GetChildNodes(NodeType::Shape, true)->get_Count(), 0);
     
     // Remove all group shapes separately.
-    System::SharedPtr<Aspose::Words::NodeCollection> groupShapes = doc->GetChildNodes(Aspose::Words::NodeType::GroupShape, true);
+    System::SharedPtr<Aspose::Words::NodeCollection> groupShapes = doc->GetChildNodes(NodeType::GroupShape, true);
     groupShapes->Clear();
     
-    ASSERT_EQ(0, doc->GetChildNodes(Aspose::Words::NodeType::GroupShape, true)->get_Count());
-    ASSERT_EQ(0, doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->get_Count());
+    ASSERT_EQ(doc->GetChildNodes(NodeType::GroupShape, true)->get_Count(), 0);
+    ASSERT_EQ(doc->GetChildNodes(NodeType::Shape, true)->get_Count(), 0);
     //ExEnd
 }
 
@@ -905,7 +897,7 @@ void ExShape::IsInline()
     // Below are two wrapping types that shapes may have.
     // 1 -  Inline:
     builder->Write(u"Hello world! ");
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 100, 100);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(100), static_cast<double>(100));
     shape->set_FillColor(System::Drawing::Color::get_LightBlue());
     builder->Write(u" Hello again.");
     
@@ -913,11 +905,11 @@ void ExShape::IsInline()
     // In Microsoft Word, we may click and drag the shape to any paragraph as if it is a character.
     // If the shape is large, it will affect vertical paragraph spacing.
     // We cannot move this shape to a place with no paragraph.
-    ASSERT_EQ(Aspose::Words::Drawing::WrapType::Inline, shape->get_WrapType());
+    ASSERT_EQ(shape->get_WrapType(), WrapType::Inline);
     ASSERT_TRUE(shape->get_IsInline());
     
     // 2 -  Floating:
-    shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 200, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 200, 100, 100, Aspose::Words::Drawing::WrapType::None);
+    shape = builder->InsertShape(ShapeType::Rectangle, RelativeHorizontalPosition::LeftMargin, static_cast<double>(200), RelativeVerticalPosition::TopMargin, static_cast<double>(200), static_cast<double>(100), static_cast<double>(100), WrapType::None);
     shape->set_FillColor(System::Drawing::Color::get_Orange());
     
     // A floating shape belongs to the paragraph that we insert it into,
@@ -925,25 +917,25 @@ void ExShape::IsInline()
     // If the shape does not have a visible anchor symbol to its left,
     // we will need to enable visible anchors via "Options" -> "Display" -> "Object Anchors".
     // In Microsoft Word, we may left click and drag this shape freely to any location.
-    ASSERT_EQ(Aspose::Words::Drawing::WrapType::None, shape->get_WrapType());
+    ASSERT_EQ(shape->get_WrapType(), WrapType::None);
     ASSERT_FALSE(shape->get_IsInline());
     
     doc->Save(get_ArtifactsDir() + u"Shape.IsInline.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.IsInline.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.IsInline.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, u"Rectangle 100002", 100, 100, 0, 0, shape);
-    ASSERT_EQ(System::Drawing::Color::get_LightBlue().ToArgb(), shape->get_FillColor().ToArgb());
-    ASSERT_EQ(Aspose::Words::Drawing::WrapType::Inline, shape->get_WrapType());
+    TestUtil::VerifyShape(ShapeType::Rectangle, u"Rectangle 100002", 100, 100, 0, 0, shape);
+    ASSERT_EQ(shape->get_FillColor().ToArgb(), System::Drawing::Color::get_LightBlue().ToArgb());
+    ASSERT_EQ(shape->get_WrapType(), WrapType::Inline);
     ASSERT_TRUE(shape->get_IsInline());
     
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 1, true));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 1, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, u"Rectangle 100004", 100, 100, 200, 200, shape);
-    ASSERT_EQ(System::Drawing::Color::get_Orange().ToArgb(), shape->get_FillColor().ToArgb());
-    ASSERT_EQ(Aspose::Words::Drawing::WrapType::None, shape->get_WrapType());
+    TestUtil::VerifyShape(ShapeType::Rectangle, u"Rectangle 100004", 100, 100, 200, 200, shape);
+    ASSERT_EQ(shape->get_FillColor().ToArgb(), System::Drawing::Color::get_Orange().ToArgb());
+    ASSERT_EQ(shape->get_WrapType(), WrapType::None);
     ASSERT_FALSE(shape->get_IsInline());
 }
 
@@ -966,28 +958,28 @@ void ExShape::Bounds()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Line, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 50, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 50, 100, 100, Aspose::Words::Drawing::WrapType::None);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Line, RelativeHorizontalPosition::LeftMargin, static_cast<double>(50), RelativeVerticalPosition::TopMargin, static_cast<double>(50), static_cast<double>(100), static_cast<double>(100), WrapType::None);
     shape->set_StrokeColor(System::Drawing::Color::get_Orange());
     
     // Even though the line itself takes up little space on the document page,
     // it occupies a rectangular containing block, the size of which we can determine using the "Bounds" properties.
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(50.0f, 50.0f, 100.0f, 100.0f), shape->get_Bounds());
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(50.0f, 50.0f, 100.0f, 100.0f), shape->get_BoundsInPoints());
+    ASPOSE_ASSERT_EQ(shape->get_Bounds(), System::Drawing::RectangleF(static_cast<float>(50.0f), static_cast<float>(50.0f), static_cast<float>(100.0f), static_cast<float>(100.0f)));
+    ASPOSE_ASSERT_EQ(shape->get_BoundsInPoints(), System::Drawing::RectangleF(static_cast<float>(50.0f), static_cast<float>(50.0f), static_cast<float>(100.0f), static_cast<float>(100.0f)));
     
     // Create a group shape, and then set the size of its containing block using the "Bounds" property.
     auto group = System::MakeObject<Aspose::Words::Drawing::GroupShape>(doc);
-    group->set_Bounds(System::Drawing::RectangleF(0.0f, 100.0f, 250.0f, 250.0f));
+    group->set_Bounds(System::Drawing::RectangleF(static_cast<float>(0.0f), static_cast<float>(100.0f), static_cast<float>(250.0f), static_cast<float>(250.0f)));
     
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(0.0f, 100.0f, 250.0f, 250.0f), group->get_BoundsInPoints());
+    ASPOSE_ASSERT_EQ(group->get_BoundsInPoints(), System::Drawing::RectangleF(static_cast<float>(0.0f), static_cast<float>(100.0f), static_cast<float>(250.0f), static_cast<float>(250.0f)));
     
     // Create a rectangle, verify the size of its bounding block, and then add it to the group shape.
-    shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Rectangle);
+    shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Rectangle);
     shape->set_Width(100);
     shape->set_Height(100);
     shape->set_Left(700);
     shape->set_Top(700);
     
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(700.0f, 700.0f, 100.0f, 100.0f), shape->get_BoundsInPoints());
+    ASPOSE_ASSERT_EQ(shape->get_BoundsInPoints(), System::Drawing::RectangleF(static_cast<float>(700.0f), static_cast<float>(700.0f), static_cast<float>(100.0f), static_cast<float>(100.0f)));
     
     group->AppendChild<System::SharedPtr<Aspose::Words::Drawing::Shape>>(shape);
     
@@ -997,12 +989,12 @@ void ExShape::Bounds()
     // translates to 1pt in the document body's coordinate plane.
     // Every shape that we insert will also shrink in size by a factor of 4.
     // The change in the shape's "BoundsInPoints" property will reflect this.
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(175.0f, 275.0f, 25.0f, 25.0f), shape->get_BoundsInPoints());
+    ASPOSE_ASSERT_EQ(shape->get_BoundsInPoints(), System::Drawing::RectangleF(static_cast<float>(175.0f), static_cast<float>(275.0f), static_cast<float>(25.0f), static_cast<float>(25.0f)));
     
     doc->get_FirstSection()->get_Body()->get_FirstParagraph()->AppendChild<System::SharedPtr<Aspose::Words::Drawing::GroupShape>>(group);
     
     // Insert a shape and place it outside of the bounds of the group shape's containing block.
-    shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Rectangle);
+    shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Rectangle);
     shape->set_Width(100);
     shape->set_Height(100);
     shape->set_Left(1000);
@@ -1011,35 +1003,35 @@ void ExShape::Bounds()
     group->AppendChild<System::SharedPtr<Aspose::Words::Drawing::Shape>>(shape);
     
     // The group shape's footprint in the document body has increased, but the containing block remains the same.
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(0.0f, 100.0f, 250.0f, 250.0f), group->get_BoundsInPoints());
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(250.0f, 350.0f, 25.0f, 25.0f), shape->get_BoundsInPoints());
+    ASPOSE_ASSERT_EQ(group->get_BoundsInPoints(), System::Drawing::RectangleF(static_cast<float>(0.0f), static_cast<float>(100.0f), static_cast<float>(250.0f), static_cast<float>(250.0f)));
+    ASPOSE_ASSERT_EQ(shape->get_BoundsInPoints(), System::Drawing::RectangleF(static_cast<float>(250.0f), static_cast<float>(350.0f), static_cast<float>(25.0f), static_cast<float>(25.0f)));
     
     doc->Save(get_ArtifactsDir() + u"Shape.Bounds.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Bounds.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Bounds.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Line, u"Line 100002", 100, 100, 50, 50, shape);
-    ASSERT_EQ(System::Drawing::Color::get_Orange().ToArgb(), shape->get_StrokeColor().ToArgb());
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(50.0f, 50.0f, 100.0f, 100.0f), shape->get_BoundsInPoints());
+    TestUtil::VerifyShape(ShapeType::Line, u"Line 100002", 100, 100, 50, 50, shape);
+    ASSERT_EQ(shape->get_StrokeColor().ToArgb(), System::Drawing::Color::get_Orange().ToArgb());
+    ASPOSE_ASSERT_EQ(shape->get_BoundsInPoints(), System::Drawing::RectangleF(static_cast<float>(50.0f), static_cast<float>(50.0f), static_cast<float>(100.0f), static_cast<float>(100.0f)));
     
-    group = System::ExplicitCast<Aspose::Words::Drawing::GroupShape>(doc->GetChild(Aspose::Words::NodeType::GroupShape, 0, true));
+    group = System::ExplicitCast<Aspose::Words::Drawing::GroupShape>(doc->GetChild(NodeType::GroupShape, 0, true));
     
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(0.0f, 100.0f, 250.0f, 250.0f), group->get_Bounds());
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(0.0f, 100.0f, 250.0f, 250.0f), group->get_BoundsInPoints());
-    ASPOSE_ASSERT_EQ(System::Drawing::Size(1000, 1000), group->get_CoordSize());
-    ASPOSE_ASSERT_EQ(System::Drawing::Point(0, 0), group->get_CoordOrigin());
+    ASPOSE_ASSERT_EQ(group->get_Bounds(), System::Drawing::RectangleF(static_cast<float>(0.0f), static_cast<float>(100.0f), static_cast<float>(250.0f), static_cast<float>(250.0f)));
+    ASPOSE_ASSERT_EQ(group->get_BoundsInPoints(), System::Drawing::RectangleF(static_cast<float>(0.0f), static_cast<float>(100.0f), static_cast<float>(250.0f), static_cast<float>(250.0f)));
+    ASPOSE_ASSERT_EQ(group->get_CoordSize(), System::Drawing::Size(1000, 1000));
+    ASPOSE_ASSERT_EQ(group->get_CoordOrigin(), System::Drawing::Point(0, 0));
     
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 1, true));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 1, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, System::String::Empty, 100, 100, 700, 700, shape);
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(175.0f, 275.0f, 25.0f, 25.0f), shape->get_BoundsInPoints());
+    TestUtil::VerifyShape(ShapeType::Rectangle, System::String::Empty, 100, 100, 700, 700, shape);
+    ASPOSE_ASSERT_EQ(shape->get_BoundsInPoints(), System::Drawing::RectangleF(static_cast<float>(175.0f), static_cast<float>(275.0f), static_cast<float>(25.0f), static_cast<float>(25.0f)));
     
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 2, true));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 2, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, System::String::Empty, 100, 100, 1000, 1000, shape);
-    ASPOSE_ASSERT_EQ(System::Drawing::RectangleF(250.0f, 350.0f, 25.0f, 25.0f), shape->get_BoundsInPoints());
+    TestUtil::VerifyShape(ShapeType::Rectangle, System::String::Empty, 100, 100, 1000, 1000, shape);
+    ASPOSE_ASSERT_EQ(shape->get_BoundsInPoints(), System::Drawing::RectangleF(static_cast<float>(250.0f), static_cast<float>(350.0f), static_cast<float>(25.0f), static_cast<float>(25.0f)));
 }
 
 namespace gtest_test
@@ -1062,55 +1054,55 @@ void ExShape::FlipShapeOrientation()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // Insert an image shape and leave its orientation in its default state.
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 100, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 100, 100, 100, Aspose::Words::Drawing::WrapType::None);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, RelativeHorizontalPosition::LeftMargin, static_cast<double>(100), RelativeVerticalPosition::TopMargin, static_cast<double>(100), static_cast<double>(100), static_cast<double>(100), WrapType::None);
     shape->get_ImageData()->SetImage(get_ImageDir() + u"Logo.jpg");
     
-    ASSERT_EQ(Aspose::Words::Drawing::FlipOrientation::None, shape->get_FlipOrientation());
+    ASSERT_EQ(shape->get_FlipOrientation(), FlipOrientation::None);
     
-    shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 250, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 100, 100, 100, Aspose::Words::Drawing::WrapType::None);
+    shape = builder->InsertShape(ShapeType::Rectangle, RelativeHorizontalPosition::LeftMargin, static_cast<double>(250), RelativeVerticalPosition::TopMargin, static_cast<double>(100), static_cast<double>(100), static_cast<double>(100), WrapType::None);
     shape->get_ImageData()->SetImage(get_ImageDir() + u"Logo.jpg");
     
     // Set the "FlipOrientation" property to "FlipOrientation.Horizontal" to flip the second shape on the y-axis,
     // making it into a horizontal mirror image of the first shape.
-    shape->set_FlipOrientation(Aspose::Words::Drawing::FlipOrientation::Horizontal);
+    shape->set_FlipOrientation(FlipOrientation::Horizontal);
     
-    shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 100, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 250, 100, 100, Aspose::Words::Drawing::WrapType::None);
+    shape = builder->InsertShape(ShapeType::Rectangle, RelativeHorizontalPosition::LeftMargin, static_cast<double>(100), RelativeVerticalPosition::TopMargin, static_cast<double>(250), static_cast<double>(100), static_cast<double>(100), WrapType::None);
     shape->get_ImageData()->SetImage(get_ImageDir() + u"Logo.jpg");
     
     // Set the "FlipOrientation" property to "FlipOrientation.Horizontal" to flip the third shape on the x-axis,
     // making it into a vertical mirror image of the first shape.
-    shape->set_FlipOrientation(Aspose::Words::Drawing::FlipOrientation::Vertical);
+    shape->set_FlipOrientation(FlipOrientation::Vertical);
     
-    shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 250, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 250, 100, 100, Aspose::Words::Drawing::WrapType::None);
+    shape = builder->InsertShape(ShapeType::Rectangle, RelativeHorizontalPosition::LeftMargin, static_cast<double>(250), RelativeVerticalPosition::TopMargin, static_cast<double>(250), static_cast<double>(100), static_cast<double>(100), WrapType::None);
     shape->get_ImageData()->SetImage(get_ImageDir() + u"Logo.jpg");
     
     // Set the "FlipOrientation" property to "FlipOrientation.Horizontal" to flip the fourth shape on both the x and y axes,
     // making it into a horizontal and vertical mirror image of the first shape.
-    shape->set_FlipOrientation(Aspose::Words::Drawing::FlipOrientation::Both);
+    shape->set_FlipOrientation(FlipOrientation::Both);
     
     doc->Save(get_ArtifactsDir() + u"Shape.FlipShapeOrientation.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.FlipShapeOrientation.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.FlipShapeOrientation.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, u"Rectangle 100002", 100, 100, 100, 100, shape);
-    ASSERT_EQ(Aspose::Words::Drawing::FlipOrientation::None, shape->get_FlipOrientation());
+    TestUtil::VerifyShape(ShapeType::Rectangle, u"Rectangle 100002", 100, 100, 100, 100, shape);
+    ASSERT_EQ(shape->get_FlipOrientation(), FlipOrientation::None);
     
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 1, true));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 1, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, u"Rectangle 100004", 100, 100, 100, 250, shape);
-    ASSERT_EQ(Aspose::Words::Drawing::FlipOrientation::Horizontal, shape->get_FlipOrientation());
+    TestUtil::VerifyShape(ShapeType::Rectangle, u"Rectangle 100004", 100, 100, 100, 250, shape);
+    ASSERT_EQ(shape->get_FlipOrientation(), FlipOrientation::Horizontal);
     
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 2, true));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 2, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, u"Rectangle 100006", 100, 100, 250, 100, shape);
-    ASSERT_EQ(Aspose::Words::Drawing::FlipOrientation::Vertical, shape->get_FlipOrientation());
+    TestUtil::VerifyShape(ShapeType::Rectangle, u"Rectangle 100006", 100, 100, 250, 100, shape);
+    ASSERT_EQ(shape->get_FlipOrientation(), FlipOrientation::Vertical);
     
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 3, true));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 3, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, u"Rectangle 100008", 100, 100, 250, 250, shape);
-    ASSERT_EQ(Aspose::Words::Drawing::FlipOrientation::Both, shape->get_FlipOrientation());
+    TestUtil::VerifyShape(ShapeType::Rectangle, u"Rectangle 100008", 100, 100, 250, 250, shape);
+    ASSERT_EQ(shape->get_FlipOrientation(), FlipOrientation::Both);
 }
 
 namespace gtest_test
@@ -1139,7 +1131,7 @@ void ExShape::Fill()
     builder->get_Font()->set_Size(32);
     builder->Writeln(u"Hello world!");
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::CloudCallout, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 25, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 25, 250, 150, Aspose::Words::Drawing::WrapType::None);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::CloudCallout, RelativeHorizontalPosition::LeftMargin, static_cast<double>(25), RelativeVerticalPosition::TopMargin, static_cast<double>(25), static_cast<double>(250), static_cast<double>(150), WrapType::None);
     
     // Use the "StrokeColor" property to set the color of the outline of the shape.
     shape->set_StrokeColor(System::Drawing::Color::get_CadetBlue());
@@ -1150,7 +1142,7 @@ void ExShape::Fill()
     // The "Opacity" property determines how transparent the color is on a 0-1 scale,
     // with 1 being fully opaque, and 0 being invisible.
     // The shape fill by default is fully opaque, so we cannot see the text that this shape is on top of.
-    ASPOSE_ASSERT_EQ(1.0, shape->get_Fill()->get_Opacity());
+    ASPOSE_ASSERT_EQ(shape->get_Fill()->get_Opacity(), 1.0);
     
     // Set the shape fill color's opacity to a lower value so that we can see the text underneath it.
     shape->get_Fill()->set_Opacity(0.3);
@@ -1158,14 +1150,14 @@ void ExShape::Fill()
     doc->Save(get_ArtifactsDir() + u"Shape.Fill.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Fill.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Fill.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::CloudCallout, u"CloudCallout 100002", 250.0, 150.0, 25.0, 25.0, shape);
-    System::Drawing::Color colorWithOpacity = System::Drawing::Color::FromArgb(System::Convert::ToInt32(255 * shape->get_Fill()->get_Opacity()), System::Drawing::Color::get_LightBlue().get_R(), System::Drawing::Color::get_LightBlue().get_G(), System::Drawing::Color::get_LightBlue().get_B());
-    ASSERT_EQ(colorWithOpacity.ToArgb(), shape->get_FillColor().ToArgb());
-    ASSERT_EQ(System::Drawing::Color::get_CadetBlue().ToArgb(), shape->get_StrokeColor().ToArgb());
-    ASSERT_NEAR(0.3, shape->get_Fill()->get_Opacity(), 0.01);
+    TestUtil::VerifyShape(ShapeType::CloudCallout, u"CloudCallout 100002", 250.0, 150.0, 25.0, 25.0, shape);
+    System::Drawing::Color colorWithOpacity = System::Drawing::Color::FromArgb(System::Convert::ToInt32(255 * shape->get_Fill()->get_Opacity()), static_cast<int32_t>(System::Drawing::Color::get_LightBlue().get_R()), static_cast<int32_t>(System::Drawing::Color::get_LightBlue().get_G()), static_cast<int32_t>(System::Drawing::Color::get_LightBlue().get_B()));
+    ASSERT_EQ(shape->get_FillColor().ToArgb(), colorWithOpacity.ToArgb());
+    ASSERT_EQ(shape->get_StrokeColor().ToArgb(), System::Drawing::Color::get_CadetBlue().ToArgb());
+    ASSERT_NEAR(shape->get_Fill()->get_Opacity(), 0.3, 0.01);
 }
 
 namespace gtest_test
@@ -1188,24 +1180,24 @@ void ExShape::TextureFill()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 80, 80);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(80), static_cast<double>(80));
     
     // Apply texture alignment to the shape fill.
-    shape->get_Fill()->PresetTextured(Aspose::Words::Drawing::PresetTexture::Canvas);
-    shape->get_Fill()->set_TextureAlignment(Aspose::Words::Drawing::TextureAlignment::TopRight);
+    shape->get_Fill()->PresetTextured(PresetTexture::Canvas);
+    shape->get_Fill()->set_TextureAlignment(TextureAlignment::TopRight);
     
     // Use the compliance option to define the shape using DML if you want to get "TextureAlignment"
     // property after the document saves.
     auto saveOptions = System::MakeObject<Aspose::Words::Saving::OoxmlSaveOptions>();
-    saveOptions->set_Compliance(Aspose::Words::Saving::OoxmlCompliance::Iso29500_2008_Strict);
+    saveOptions->set_Compliance(OoxmlCompliance::Iso29500_2008_Strict);
     
     doc->Save(get_ArtifactsDir() + u"Shape.TextureFill.docx", saveOptions);
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.TextureFill.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.TextureFill.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASSERT_EQ(Aspose::Words::Drawing::TextureAlignment::TopRight, shape->get_Fill()->get_TextureAlignment());
-    ASSERT_EQ(Aspose::Words::Drawing::PresetTexture::Canvas, shape->get_Fill()->get_PresetTexture());
+    ASSERT_EQ(shape->get_Fill()->get_TextureAlignment(), TextureAlignment::TopRight);
+    ASSERT_EQ(shape->get_Fill()->get_PresetTexture(), PresetTexture::Canvas);
     //ExEnd
 }
 
@@ -1236,51 +1228,51 @@ void ExShape::GradientFill()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 80, 80);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(80), static_cast<double>(80));
     // Apply One-color gradient fill to the shape with ForeColor of gradient fill.
-    shape->get_Fill()->OneColorGradient(System::Drawing::Color::get_Red(), Aspose::Words::Drawing::GradientStyle::Horizontal, Aspose::Words::Drawing::GradientVariant::Variant2, 0.1);
+    shape->get_Fill()->OneColorGradient(System::Drawing::Color::get_Red(), GradientStyle::Horizontal, GradientVariant::Variant2, 0.1);
     
-    ASSERT_EQ(System::Drawing::Color::get_Red().ToArgb(), shape->get_Fill()->get_ForeColor().ToArgb());
-    ASSERT_EQ(Aspose::Words::Drawing::GradientStyle::Horizontal, shape->get_Fill()->get_GradientStyle());
-    ASSERT_EQ(Aspose::Words::Drawing::GradientVariant::Variant2, shape->get_Fill()->get_GradientVariant());
-    ASPOSE_ASSERT_EQ(270, shape->get_Fill()->get_GradientAngle());
+    ASSERT_EQ(shape->get_Fill()->get_ForeColor().ToArgb(), System::Drawing::Color::get_Red().ToArgb());
+    ASSERT_EQ(shape->get_Fill()->get_GradientStyle(), GradientStyle::Horizontal);
+    ASSERT_EQ(shape->get_Fill()->get_GradientVariant(), GradientVariant::Variant2);
+    ASPOSE_ASSERT_EQ(shape->get_Fill()->get_GradientAngle(), 270);
     
-    shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 80, 80);
+    shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(80), static_cast<double>(80));
     // Apply Two-color gradient fill to the shape.
-    shape->get_Fill()->TwoColorGradient(Aspose::Words::Drawing::GradientStyle::FromCorner, Aspose::Words::Drawing::GradientVariant::Variant4);
+    shape->get_Fill()->TwoColorGradient(GradientStyle::FromCorner, GradientVariant::Variant4);
     // Change BackColor of gradient fill.
     shape->get_Fill()->set_BackColor(System::Drawing::Color::get_Yellow());
     // Note that changes "GradientAngle" for "GradientStyle.FromCorner/GradientStyle.FromCenter"
     // gradient fill don't get any effect, it will work only for linear gradient.
     shape->get_Fill()->set_GradientAngle(15);
     
-    ASSERT_EQ(System::Drawing::Color::get_Yellow().ToArgb(), shape->get_Fill()->get_BackColor().ToArgb());
-    ASSERT_EQ(Aspose::Words::Drawing::GradientStyle::FromCorner, shape->get_Fill()->get_GradientStyle());
-    ASSERT_EQ(Aspose::Words::Drawing::GradientVariant::Variant4, shape->get_Fill()->get_GradientVariant());
-    ASPOSE_ASSERT_EQ(0, shape->get_Fill()->get_GradientAngle());
+    ASSERT_EQ(shape->get_Fill()->get_BackColor().ToArgb(), System::Drawing::Color::get_Yellow().ToArgb());
+    ASSERT_EQ(shape->get_Fill()->get_GradientStyle(), GradientStyle::FromCorner);
+    ASSERT_EQ(shape->get_Fill()->get_GradientVariant(), GradientVariant::Variant4);
+    ASPOSE_ASSERT_EQ(shape->get_Fill()->get_GradientAngle(), 0);
     
     // Use the compliance option to define the shape using DML if you want to get "GradientStyle",
     // "GradientVariant" and "GradientAngle" properties after the document saves.
     auto saveOptions = System::MakeObject<Aspose::Words::Saving::OoxmlSaveOptions>();
-    saveOptions->set_Compliance(Aspose::Words::Saving::OoxmlCompliance::Iso29500_2008_Strict);
+    saveOptions->set_Compliance(OoxmlCompliance::Iso29500_2008_Strict);
     
     doc->Save(get_ArtifactsDir() + u"Shape.GradientFill.docx", saveOptions);
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.GradientFill.docx");
-    auto firstShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.GradientFill.docx"));
+    auto firstShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASSERT_EQ(System::Drawing::Color::get_Red().ToArgb(), firstShape->get_Fill()->get_ForeColor().ToArgb());
-    ASSERT_EQ(Aspose::Words::Drawing::GradientStyle::Horizontal, firstShape->get_Fill()->get_GradientStyle());
-    ASSERT_EQ(Aspose::Words::Drawing::GradientVariant::Variant2, firstShape->get_Fill()->get_GradientVariant());
-    ASPOSE_ASSERT_EQ(270, firstShape->get_Fill()->get_GradientAngle());
+    ASSERT_EQ(firstShape->get_Fill()->get_ForeColor().ToArgb(), System::Drawing::Color::get_Red().ToArgb());
+    ASSERT_EQ(firstShape->get_Fill()->get_GradientStyle(), GradientStyle::Horizontal);
+    ASSERT_EQ(firstShape->get_Fill()->get_GradientVariant(), GradientVariant::Variant2);
+    ASPOSE_ASSERT_EQ(firstShape->get_Fill()->get_GradientAngle(), 270);
     
-    auto secondShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 1, true));
+    auto secondShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 1, true));
     
-    ASSERT_EQ(System::Drawing::Color::get_Yellow().ToArgb(), secondShape->get_Fill()->get_BackColor().ToArgb());
-    ASSERT_EQ(Aspose::Words::Drawing::GradientStyle::FromCorner, secondShape->get_Fill()->get_GradientStyle());
-    ASSERT_EQ(Aspose::Words::Drawing::GradientVariant::Variant4, secondShape->get_Fill()->get_GradientVariant());
-    ASPOSE_ASSERT_EQ(0, secondShape->get_Fill()->get_GradientAngle());
+    ASSERT_EQ(secondShape->get_Fill()->get_BackColor().ToArgb(), System::Drawing::Color::get_Yellow().ToArgb());
+    ASSERT_EQ(secondShape->get_Fill()->get_GradientStyle(), GradientStyle::FromCorner);
+    ASSERT_EQ(secondShape->get_Fill()->get_GradientVariant(), GradientVariant::Variant4);
+    ASPOSE_ASSERT_EQ(secondShape->get_Fill()->get_GradientAngle(), 0);
 }
 
 namespace gtest_test
@@ -1316,8 +1308,8 @@ void ExShape::GradientStops()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 80, 80);
-    shape->get_Fill()->TwoColorGradient(System::Drawing::Color::get_Green(), System::Drawing::Color::get_Red(), Aspose::Words::Drawing::GradientStyle::Horizontal, Aspose::Words::Drawing::GradientVariant::Variant2);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(80), static_cast<double>(80));
+    shape->get_Fill()->TwoColorGradient(System::Drawing::Color::get_Green(), System::Drawing::Color::get_Red(), GradientStyle::Horizontal, GradientVariant::Variant2);
     
     // Get gradient stops collection.
     System::SharedPtr<Aspose::Words::Drawing::GradientStopCollection> gradientStops = shape->get_Fill()->get_GradientStops();
@@ -1340,39 +1332,39 @@ void ExShape::GradientStops()
     gradientStop = gradientStops->idx_get(2);
     gradientStops->Remove(gradientStop);
     
-    ASSERT_EQ(2, gradientStops->get_Count());
+    ASSERT_EQ(gradientStops->get_Count(), 2);
     
-    ASPOSE_ASSERT_EQ(System::Drawing::Color::FromArgb(255, 0, 255, 255), gradientStops->idx_get(0)->get_BaseColor());
-    ASSERT_EQ(System::Drawing::Color::get_Aqua().ToArgb(), gradientStops->idx_get(0)->get_Color().ToArgb());
-    ASSERT_NEAR(0.1, gradientStops->idx_get(0)->get_Position(), 0.01);
-    ASSERT_NEAR(0.25, gradientStops->idx_get(0)->get_Transparency(), 0.01);
+    ASPOSE_ASSERT_EQ(gradientStops->idx_get(0)->get_BaseColor(), System::Drawing::Color::FromArgb(255, 0, 255, 255));
+    ASSERT_EQ(gradientStops->idx_get(0)->get_Color().ToArgb(), System::Drawing::Color::get_Aqua().ToArgb());
+    ASSERT_NEAR(gradientStops->idx_get(0)->get_Position(), 0.1, 0.01);
+    ASSERT_NEAR(gradientStops->idx_get(0)->get_Transparency(), 0.25, 0.01);
     
-    ASSERT_EQ(System::Drawing::Color::get_Chocolate().ToArgb(), gradientStops->idx_get(1)->get_Color().ToArgb());
-    ASSERT_NEAR(0.75, gradientStops->idx_get(1)->get_Position(), 0.01);
-    ASSERT_NEAR(0.3, gradientStops->idx_get(1)->get_Transparency(), 0.01);
+    ASSERT_EQ(gradientStops->idx_get(1)->get_Color().ToArgb(), System::Drawing::Color::get_Chocolate().ToArgb());
+    ASSERT_NEAR(gradientStops->idx_get(1)->get_Position(), 0.75, 0.01);
+    ASSERT_NEAR(gradientStops->idx_get(1)->get_Transparency(), 0.3, 0.01);
     
     // Use the compliance option to define the shape using DML
     // if you want to get "GradientStops" property after the document saves.
     auto saveOptions = System::MakeObject<Aspose::Words::Saving::OoxmlSaveOptions>();
-    saveOptions->set_Compliance(Aspose::Words::Saving::OoxmlCompliance::Iso29500_2008_Strict);
+    saveOptions->set_Compliance(OoxmlCompliance::Iso29500_2008_Strict);
     
     doc->Save(get_ArtifactsDir() + u"Shape.GradientStops.docx", saveOptions);
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.GradientStops.docx");
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.GradientStops.docx"));
     
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     gradientStops = shape->get_Fill()->get_GradientStops();
     
-    ASSERT_EQ(2, gradientStops->get_Count());
+    ASSERT_EQ(gradientStops->get_Count(), 2);
     
-    ASSERT_EQ(System::Drawing::Color::get_Aqua().ToArgb(), gradientStops->idx_get(0)->get_Color().ToArgb());
-    ASSERT_NEAR(0.1, gradientStops->idx_get(0)->get_Position(), 0.01);
-    ASSERT_NEAR(0.25, gradientStops->idx_get(0)->get_Transparency(), 0.01);
+    ASSERT_EQ(gradientStops->idx_get(0)->get_Color().ToArgb(), System::Drawing::Color::get_Aqua().ToArgb());
+    ASSERT_NEAR(gradientStops->idx_get(0)->get_Position(), 0.1, 0.01);
+    ASSERT_NEAR(gradientStops->idx_get(0)->get_Transparency(), 0.25, 0.01);
     
-    ASSERT_EQ(System::Drawing::Color::get_Chocolate().ToArgb(), gradientStops->idx_get(1)->get_Color().ToArgb());
-    ASSERT_NEAR(0.75, gradientStops->idx_get(1)->get_Position(), 0.01);
-    ASSERT_NEAR(0.3, gradientStops->idx_get(1)->get_Transparency(), 0.01);
+    ASSERT_EQ(gradientStops->idx_get(1)->get_Color().ToArgb(), System::Drawing::Color::get_Chocolate().ToArgb());
+    ASSERT_NEAR(gradientStops->idx_get(1)->get_Position(), 0.75, 0.01);
+    ASSERT_NEAR(gradientStops->idx_get(1)->get_Transparency(), 0.3, 0.01);
 }
 
 namespace gtest_test
@@ -1393,19 +1385,19 @@ void ExShape::FillPattern()
     //ExFor:Fill.Patterned(PatternType)
     //ExFor:Fill.Patterned(PatternType, Color, Color)
     //ExSummary:Shows how to set pattern for a shape.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Shape stroke pattern border.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Shape stroke pattern border.docx"));
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     System::SharedPtr<Aspose::Words::Drawing::Fill> fill = shape->get_Fill();
     
     std::cout << System::String::Format(u"Pattern value is: {0}", fill->get_Pattern()) << std::endl;
     
     // There are several ways specified fill to a pattern.
     // 1 -  Apply pattern to the shape fill:
-    fill->Patterned(Aspose::Words::Drawing::PatternType::DiagonalBrick);
+    fill->Patterned(PatternType::DiagonalBrick);
     
     // 2 -  Apply pattern with foreground and background colors to the shape fill:
-    fill->Patterned(Aspose::Words::Drawing::PatternType::DiagonalBrick, System::Drawing::Color::get_Aqua(), System::Drawing::Color::get_Bisque());
+    fill->Patterned(PatternType::DiagonalBrick, System::Drawing::Color::get_Aqua(), System::Drawing::Color::get_Bisque());
     
     doc->Save(get_ArtifactsDir() + u"Shape.FillPattern.docx");
     //ExEnd
@@ -1431,11 +1423,11 @@ void ExShape::FillThemeColor()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::RoundRectangle, 80, 80);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::RoundRectangle, static_cast<double>(80), static_cast<double>(80));
     
     System::SharedPtr<Aspose::Words::Drawing::Fill> fill = shape->get_Fill();
-    fill->set_ForeThemeColor(Aspose::Words::Themes::ThemeColor::Dark1);
-    fill->set_BackThemeColor(Aspose::Words::Themes::ThemeColor::Background2);
+    fill->set_ForeThemeColor(ThemeColor::Dark1);
+    fill->set_BackThemeColor(ThemeColor::Background2);
     
     // Note: do not use "BackThemeColor" and "BackTintAndShade" for font fill.
     if (fill->get_BackTintAndShade() == 0)
@@ -1462,10 +1454,10 @@ void ExShape::FillTintAndShade()
     //ExStart
     //ExFor:Fill.ForeTintAndShade
     //ExSummary:Shows how to manage lightening and darkening foreground font color.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Big document.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Big document.docx"));
     
     System::SharedPtr<Aspose::Words::Drawing::Fill> textFill = doc->get_FirstSection()->get_Body()->get_FirstParagraph()->get_Runs()->idx_get(0)->get_Font()->get_Fill();
-    textFill->set_ForeThemeColor(Aspose::Words::Themes::ThemeColor::Accent1);
+    textFill->set_ForeThemeColor(ThemeColor::Accent1);
     if (textFill->get_ForeTintAndShade() == 0)
     {
         textFill->set_ForeTintAndShade(0.5);
@@ -1494,7 +1486,7 @@ void ExShape::Title()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // Create a shape, give it a title, and then add it to the document.
-    auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Cube);
+    auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Cube);
     shape->set_Width(200);
     shape->set_Height(200);
     shape->set_Title(u"My cube");
@@ -1505,14 +1497,14 @@ void ExShape::Title()
     // Aspose.Words will store that title in the shape's Alt Text.
     doc->Save(get_ArtifactsDir() + u"Shape.Title.docx");
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Title.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Title.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASSERT_EQ(System::String::Empty, shape->get_Title());
-    ASSERT_EQ(u"Title: My cube", shape->get_AlternativeText());
+    ASSERT_EQ(shape->get_Title(), System::String::Empty);
+    ASSERT_EQ(shape->get_AlternativeText(), u"Title: My cube");
     //ExEnd
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Cube, System::String::Empty, 200.0, 200.0, 0.0, 0.0, shape);
+    TestUtil::VerifyShape(ShapeType::Cube, System::String::Empty, 200.0, 200.0, 0.0, 0.0, shape);
 }
 
 namespace gtest_test
@@ -1534,24 +1526,24 @@ void ExShape::ReplaceTextboxesWithImages()
     //ExFor:CompositeNode.InsertAfter``1(``0,Node)
     //ExFor:NodeCollection.ToArray
     //ExSummary:Shows how to replace all textbox shapes with image shapes.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Textboxes in drawing canvas.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Textboxes in drawing canvas.docx"));
     
-    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToArray();
+    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToArray();
     
-    ASSERT_EQ(3, shapes->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> s)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> s) -> bool
+    ASSERT_EQ(shapes->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> s)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> s) -> bool
     {
-        return s->get_ShapeType() == Aspose::Words::Drawing::ShapeType::TextBox;
-    }))));
-    ASSERT_EQ(1, shapes->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> s)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> s) -> bool
+        return s->get_ShapeType() == ShapeType::TextBox;
+    }))), 3);
+    ASSERT_EQ(shapes->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> s)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> s) -> bool
     {
-        return s->get_ShapeType() == Aspose::Words::Drawing::ShapeType::Image;
-    }))));
+        return s->get_ShapeType() == ShapeType::Image;
+    }))), 1);
     
     for (System::SharedPtr<Aspose::Words::Drawing::Shape> shape : shapes)
     {
-        if (shape->get_ShapeType() == Aspose::Words::Drawing::ShapeType::TextBox)
+        if (shape->get_ShapeType() == ShapeType::TextBox)
         {
-            auto replacementShape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Image);
+            auto replacementShape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Image);
             replacementShape->get_ImageData()->SetImage(get_ImageDir() + u"Logo.jpg");
             replacementShape->set_Left(shape->get_Left());
             replacementShape->set_Top(shape->get_Top());
@@ -1569,25 +1561,24 @@ void ExShape::ReplaceTextboxesWithImages()
         }
     }
     
+    shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToArray();
     
-    shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToArray();
-    
-    ASSERT_EQ(0, shapes->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> s)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> s) -> bool
+    ASSERT_EQ(shapes->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> s)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> s) -> bool
     {
-        return s->get_ShapeType() == Aspose::Words::Drawing::ShapeType::TextBox;
-    }))));
-    ASSERT_EQ(4, shapes->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> s)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> s) -> bool
+        return s->get_ShapeType() == ShapeType::TextBox;
+    }))), 0);
+    ASSERT_EQ(shapes->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> s)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> s) -> bool
     {
-        return s->get_ShapeType() == Aspose::Words::Drawing::ShapeType::Image;
-    }))));
+        return s->get_ShapeType() == ShapeType::Image;
+    }))), 4);
     
     doc->Save(get_ArtifactsDir() + u"Shape.ReplaceTextboxesWithImages.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.ReplaceTextboxesWithImages.docx");
-    auto outShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.ReplaceTextboxesWithImages.docx"));
+    auto outShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASSERT_EQ(Aspose::Words::Drawing::WrapSide::Both, outShape->get_WrapSide());
+    ASSERT_EQ(outShape->get_WrapSide(), WrapSide::Both);
 }
 
 namespace gtest_test
@@ -1611,19 +1602,19 @@ void ExShape::CreateTextBox()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     
     // Create a floating text box.
-    auto textBox = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::TextBox);
-    textBox->set_WrapType(Aspose::Words::Drawing::WrapType::None);
+    auto textBox = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::TextBox);
+    textBox->set_WrapType(WrapType::None);
     textBox->set_Height(50);
     textBox->set_Width(200);
     
     // Set the horizontal, and vertical alignment of the text inside the shape.
-    textBox->set_HorizontalAlignment(Aspose::Words::Drawing::HorizontalAlignment::Center);
-    textBox->set_VerticalAlignment(Aspose::Words::Drawing::VerticalAlignment::Top);
+    textBox->set_HorizontalAlignment(HorizontalAlignment::Center);
+    textBox->set_VerticalAlignment(VerticalAlignment::Top);
     
     // Add a paragraph to the text box and add a run of text that the text box will display.
     textBox->AppendChild<System::SharedPtr<Aspose::Words::Paragraph>>(System::MakeObject<Aspose::Words::Paragraph>(doc));
     System::SharedPtr<Aspose::Words::Paragraph> para = textBox->get_FirstParagraph();
-    para->get_ParagraphFormat()->set_Alignment(Aspose::Words::ParagraphAlignment::Center);
+    para->get_ParagraphFormat()->set_Alignment(ParagraphAlignment::Center);
     auto run = System::MakeObject<Aspose::Words::Run>(doc);
     run->set_Text(u"Hello world!");
     para->AppendChild<System::SharedPtr<Aspose::Words::Run>>(run);
@@ -1633,14 +1624,14 @@ void ExShape::CreateTextBox()
     doc->Save(get_ArtifactsDir() + u"Shape.CreateTextBox.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.CreateTextBox.docx");
-    textBox = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.CreateTextBox.docx"));
+    textBox = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, System::String::Empty, 200.0, 50.0, 0.0, 0.0, textBox);
-    ASSERT_EQ(Aspose::Words::Drawing::WrapType::None, textBox->get_WrapType());
-    ASSERT_EQ(Aspose::Words::Drawing::HorizontalAlignment::Center, textBox->get_HorizontalAlignment());
-    ASSERT_EQ(Aspose::Words::Drawing::VerticalAlignment::Top, textBox->get_VerticalAlignment());
-    ASSERT_EQ(u"Hello world!", textBox->GetText().Trim());
+    TestUtil::VerifyShape(ShapeType::TextBox, System::String::Empty, 200.0, 50.0, 0.0, 0.0, textBox);
+    ASSERT_EQ(textBox->get_WrapType(), WrapType::None);
+    ASSERT_EQ(textBox->get_HorizontalAlignment(), HorizontalAlignment::Center);
+    ASSERT_EQ(textBox->get_VerticalAlignment(), VerticalAlignment::Top);
+    ASSERT_EQ(textBox->GetText().Trim(), u"Hello world!");
 }
 
 namespace gtest_test
@@ -1665,20 +1656,20 @@ void ExShape::ZOrder()
     // When we insert a shape that overlaps another shape, Aspose.Words places the newer shape on top of the old one.
     // The light green rectangle will overlap the light blue rectangle and partially obscure it,
     // and the light blue rectangle will obscure the orange rectangle.
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 100, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 100, 200, 200, Aspose::Words::Drawing::WrapType::None);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, RelativeHorizontalPosition::LeftMargin, static_cast<double>(100), RelativeVerticalPosition::TopMargin, static_cast<double>(100), static_cast<double>(200), static_cast<double>(200), WrapType::None);
     shape->set_FillColor(System::Drawing::Color::get_Orange());
     
-    shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 150, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 150, 200, 200, Aspose::Words::Drawing::WrapType::None);
+    shape = builder->InsertShape(ShapeType::Rectangle, RelativeHorizontalPosition::LeftMargin, static_cast<double>(150), RelativeVerticalPosition::TopMargin, static_cast<double>(150), static_cast<double>(200), static_cast<double>(200), WrapType::None);
     shape->set_FillColor(System::Drawing::Color::get_LightBlue());
     
-    shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 200, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 200, 200, 200, Aspose::Words::Drawing::WrapType::None);
+    shape = builder->InsertShape(ShapeType::Rectangle, RelativeHorizontalPosition::LeftMargin, static_cast<double>(200), RelativeVerticalPosition::TopMargin, static_cast<double>(200), static_cast<double>(200), static_cast<double>(200), WrapType::None);
     shape->set_FillColor(System::Drawing::Color::get_LightGreen());
     
-    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToArray();
+    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToArray();
     
     // The "ZOrder" property of a shape determines its stacking priority among other overlapping shapes.
     // If two overlapping shapes have different "ZOrder" values,
-    // Microsoft Word will place the shape with a higher value over the shape with the lower value. 
+    // Microsoft Word will place the shape with a higher value over the shape with the lower value.
     // Set the "ZOrder" values of our shapes to place the first orange rectangle over the second light blue one
     // and the second light blue rectangle over the third light green rectangle.
     // This will reverse their original stacking order.
@@ -1715,22 +1706,22 @@ void ExShape::GetActiveXControlProperties()
     //ExFor:Forms2OleControl.ChildNodes
     //ExFor:Forms2OleControl.GroupName
     //ExSummary:Shows how to verify the properties of an ActiveX control.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"ActiveX controls.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"ActiveX controls.docx"));
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     System::SharedPtr<Aspose::Words::Drawing::Ole::OleControl> oleControl = shape->get_OleFormat()->get_OleControl();
     
-    ASSERT_EQ(u"CheckBox1", oleControl->get_Name());
+    ASSERT_EQ(oleControl->get_Name(), u"CheckBox1");
     
     if (oleControl->get_IsForms2OleControl())
     {
         auto checkBox = System::ExplicitCast<Aspose::Words::Drawing::Ole::Forms2OleControl>(oleControl);
-        ASSERT_EQ(u"First", checkBox->get_Caption());
-        ASSERT_EQ(u"0", checkBox->get_Value());
-        ASPOSE_ASSERT_EQ(true, checkBox->get_Enabled());
-        ASSERT_EQ(Aspose::Words::Drawing::Ole::Forms2OleControlType::CheckBox, checkBox->get_Type());
-        ASPOSE_ASSERT_EQ(nullptr, checkBox->get_ChildNodes());
-        ASSERT_EQ(System::String::Empty, checkBox->get_GroupName());
+        ASSERT_EQ(checkBox->get_Caption(), u"First");
+        ASSERT_EQ(checkBox->get_Value(), u"0");
+        ASPOSE_ASSERT_EQ(checkBox->get_Enabled(), true);
+        ASSERT_EQ(checkBox->get_Type(), Forms2OleControlType::CheckBox);
+        ASPOSE_ASSERT_EQ(checkBox->get_ChildNodes(), nullptr);
+        ASSERT_EQ(checkBox->get_GroupName(), System::String::Empty);
         
         // Note, that you can't set GroupName for a Frame.
         checkBox->set_GroupName(u"Aspose group name");
@@ -1738,12 +1729,12 @@ void ExShape::GetActiveXControlProperties()
     //ExEnd
     
     doc->Save(get_ArtifactsDir() + u"Shape.GetActiveXControlProperties.docx");
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.GetActiveXControlProperties.docx");
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.GetActiveXControlProperties.docx"));
     
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     auto forms2OleControl = System::ExplicitCast<Aspose::Words::Drawing::Ole::Forms2OleControl>(shape->get_OleFormat()->get_OleControl());
     
-    ASSERT_EQ(u"Aspose group name", forms2OleControl->get_GroupName());
+    ASSERT_EQ(forms2OleControl->get_GroupName(), u"Aspose group name");
 }
 
 namespace gtest_test
@@ -1761,17 +1752,17 @@ void ExShape::GetOleObjectRawData()
     //ExStart
     //ExFor:OleFormat.GetRawData
     //ExSummary:Shows how to access the raw data of an embedded OLE object.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"OLE objects.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"OLE objects.docx"));
     
-    for (auto&& shape : System::IterateOver<Aspose::Words::Drawing::Shape>(doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)))
+    for (auto&& shape : System::IterateOver<Aspose::Words::Drawing::Shape>(doc->GetChildNodes(NodeType::Shape, true)))
     {
         System::SharedPtr<Aspose::Words::Drawing::OleFormat> oleFormat = shape->get_OleFormat();
         if (oleFormat != nullptr)
         {
-            std::cout << System::String::Format(u"This is {0} object", (oleFormat->get_IsLink() ? System::String(u"a linked") : System::String(u"an embedded"))) << std::endl;
+            std::cout << System::String::Format(u"This is {0} object", oleFormat->get_IsLink() ? System::String(u"a linked") : System::String(u"an embedded")) << std::endl;
             System::ArrayPtr<uint8_t> oleRawData = oleFormat->GetRawData();
             
-            ASSERT_EQ(24576, oleRawData->get_Length());
+            ASSERT_EQ(oleRawData->get_Length(), 24576);
         }
     }
     //ExEnd
@@ -1792,9 +1783,9 @@ void ExShape::LinkedChartSourceFullName()
     //ExStart
     //ExFor:Chart.SourceFullName
     //ExSummary:Shows how to get/set the full name of the external xls/xlsx document if the chart is linked.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Shape with linked chart.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Shape with linked chart.docx"));
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
     System::String sourceFullName = shape->get_Chart()->get_SourceFullName();
     ASSERT_TRUE(sourceFullName.Contains(u"Examples\\Data\\Spreadsheet.xlsx"));
@@ -1822,21 +1813,21 @@ void ExShape::OleControl()
     //ExFor:OleFormat.Save(String)
     //ExFor:OleFormat.SuggestedExtension
     //ExSummary:Shows how to extract embedded OLE objects into files.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"OLE spreadsheet.docm");
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"OLE spreadsheet.docm"));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
     // The OLE object in the first shape is a Microsoft Excel spreadsheet.
     System::SharedPtr<Aspose::Words::Drawing::OleFormat> oleFormat = shape->get_OleFormat();
     
-    ASSERT_EQ(u"Excel.Sheet.12", oleFormat->get_ProgId());
+    ASSERT_EQ(oleFormat->get_ProgId(), u"Excel.Sheet.12");
     
     // Our object is neither auto updating nor locked from updates.
     ASSERT_FALSE(oleFormat->get_AutoUpdate());
-    ASPOSE_ASSERT_EQ(false, oleFormat->get_IsLocked());
+    ASPOSE_ASSERT_EQ(oleFormat->get_IsLocked(), false);
     
     // If we plan on saving the OLE object to a file in the local file system,
     // we can use the "SuggestedExtension" property to determine which file extension to apply to the file.
-    ASSERT_EQ(u".xlsx", oleFormat->get_SuggestedExtension());
+    ASSERT_EQ(oleFormat->get_SuggestedExtension(), u".xlsx");
     
     // Below are two ways of saving an OLE object to a file in the local file system.
     // 1 -  Save it via a stream:
@@ -1849,8 +1840,8 @@ void ExShape::OleControl()
     oleFormat->Save(get_ArtifactsDir() + u"OLE spreadsheet saved directly" + oleFormat->get_SuggestedExtension());
     //ExEnd
     
-    ASSERT_TRUE(System::MakeObject<System::IO::FileInfo>(get_ArtifactsDir() + u"OLE spreadsheet extracted via stream.xlsx")->get_Length() < 8400);
-    ASSERT_TRUE(System::MakeObject<System::IO::FileInfo>(get_ArtifactsDir() + u"OLE spreadsheet saved directly.xlsx")->get_Length() < 8400);
+    ASSERT_TRUE(System::MakeObject<System::IO::FileInfo>(get_ArtifactsDir() + u"OLE spreadsheet extracted via stream.xlsx")->get_Length() < static_cast<int64_t>(8400));
+    ASSERT_TRUE(System::MakeObject<System::IO::FileInfo>(get_ArtifactsDir() + u"OLE spreadsheet saved directly.xlsx")->get_Length() < static_cast<int64_t>(8400));
 }
 
 namespace gtest_test
@@ -1883,30 +1874,30 @@ void ExShape::OleLinks()
     builder->InsertOleObject(get_ImageDir() + u"Microsoft Visio drawing.vsd", u"Package", true, true, nullptr);
     
     // Inserting OLE objects creates shapes that store these objects.
-    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToArray();
+    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToArray();
     
-    ASSERT_EQ(2, shapes->get_Length());
-    ASSERT_EQ(2, shapes->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> s)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> s) -> bool
+    ASSERT_EQ(shapes->get_Length(), 2);
+    ASSERT_EQ(shapes->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> s)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> s) -> bool
     {
-        return s->get_ShapeType() == Aspose::Words::Drawing::ShapeType::OleObject;
-    }))));
+        return s->get_ShapeType() == ShapeType::OleObject;
+    }))), 2);
     
     // If a shape contains an OLE object, it will have a valid "OleFormat" property,
     // which we can use to verify some aspects of the shape.
     System::SharedPtr<Aspose::Words::Drawing::OleFormat> oleFormat = shapes[0]->get_OleFormat();
     
-    ASPOSE_ASSERT_EQ(false, oleFormat->get_IsLink());
-    ASPOSE_ASSERT_EQ(false, oleFormat->get_OleIcon());
+    ASPOSE_ASSERT_EQ(oleFormat->get_IsLink(), false);
+    ASPOSE_ASSERT_EQ(oleFormat->get_OleIcon(), false);
     
     oleFormat = shapes[1]->get_OleFormat();
     
-    ASPOSE_ASSERT_EQ(true, oleFormat->get_IsLink());
-    ASPOSE_ASSERT_EQ(true, oleFormat->get_OleIcon());
+    ASPOSE_ASSERT_EQ(oleFormat->get_IsLink(), true);
+    ASPOSE_ASSERT_EQ(oleFormat->get_OleIcon(), true);
     
     ASSERT_TRUE(oleFormat->get_SourceFullName().EndsWith(System::String(u"Images") + System::IO::Path::DirectorySeparatorChar + u"Microsoft Visio drawing.vsd"));
-    ASSERT_EQ(u"", oleFormat->get_SourceItem());
+    ASSERT_EQ(oleFormat->get_SourceItem(), u"");
     
-    ASSERT_EQ(u"Microsoft Visio drawing.vsd", oleFormat->get_IconCaption());
+    ASSERT_EQ(oleFormat->get_IconCaption(), u"Microsoft Visio drawing.vsd");
     
     doc->Save(get_ArtifactsDir() + u"Shape.OleLinks.docx");
     
@@ -1914,7 +1905,7 @@ void ExShape::OleLinks()
     {
         System::SharedPtr<System::IO::MemoryStream> stream = oleFormat->GetOleEntry(u"\x0001" u"CompObj");
         System::ArrayPtr<uint8_t> oleEntryBytes = stream->ToArray();
-        ASSERT_EQ(76, oleEntryBytes->get_Length());
+        ASSERT_EQ(oleEntryBytes->get_Length(), 76);
     }
     //ExEnd
 }
@@ -1937,28 +1928,28 @@ void ExShape::OleControlCollection()
     //ExFor:Forms2OleControlCollection.Count
     //ExFor:Forms2OleControlCollection.Item(Int32)
     //ExSummary:Shows how to access an OLE control embedded in a document and its child controls.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"OLE ActiveX controls.docm");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"OLE ActiveX controls.docm"));
     
     // Shapes store and display OLE objects in the document's body.
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASSERT_EQ(u"6e182020-f460-11ce-9bcd-00aa00608e01", System::ObjectExt::ToString(shape->get_OleFormat()->get_Clsid()));
+    ASSERT_EQ(System::ObjectExt::ToString(shape->get_OleFormat()->get_Clsid()), u"6e182020-f460-11ce-9bcd-00aa00608e01");
     
     auto oleControl = System::ExplicitCast<Aspose::Words::Drawing::Ole::Forms2OleControl>(shape->get_OleFormat()->get_OleControl());
     
     // Some OLE controls may contain child controls, such as the one in this document with three options buttons.
     System::SharedPtr<Aspose::Words::Drawing::Ole::Forms2OleControlCollection> oleControlCollection = oleControl->get_ChildNodes();
     
-    ASSERT_EQ(3, oleControlCollection->get_Count());
+    ASSERT_EQ(oleControlCollection->get_Count(), 3);
     
-    ASSERT_EQ(u"C#", oleControlCollection->idx_get(0)->get_Caption());
-    ASSERT_EQ(u"1", oleControlCollection->idx_get(0)->get_Value());
+    ASSERT_EQ(oleControlCollection->idx_get(0)->get_Caption(), u"C#");
+    ASSERT_EQ(oleControlCollection->idx_get(0)->get_Value(), u"1");
     
-    ASSERT_EQ(u"Visual Basic", oleControlCollection->idx_get(1)->get_Caption());
-    ASSERT_EQ(u"0", oleControlCollection->idx_get(1)->get_Value());
+    ASSERT_EQ(oleControlCollection->idx_get(1)->get_Caption(), u"Visual Basic");
+    ASSERT_EQ(oleControlCollection->idx_get(1)->get_Value(), u"0");
     
-    ASSERT_EQ(u"Delphi", oleControlCollection->idx_get(2)->get_Caption());
-    ASSERT_EQ(u"0", oleControlCollection->idx_get(2)->get_Value());
+    ASSERT_EQ(oleControlCollection->idx_get(2)->get_Caption(), u"Delphi");
+    ASSERT_EQ(oleControlCollection->idx_get(2)->get_Value(), u"0");
     //ExEnd
 }
 
@@ -1977,15 +1968,15 @@ void ExShape::SuggestedFileName()
     //ExStart
     //ExFor:OleFormat.SuggestedFileName
     //ExSummary:Shows how to get an OLE object's suggested file name.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"OLE shape.rtf");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"OLE shape.rtf"));
     
-    auto oleShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->get_FirstSection()->get_Body()->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto oleShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->get_FirstSection()->get_Body()->GetChild(NodeType::Shape, 0, true));
     
     // OLE objects can provide a suggested filename and extension,
     // which we can use when saving the object's contents into a file in the local file system.
     System::String suggestedFileName = oleShape->get_OleFormat()->get_SuggestedFileName();
     
-    ASSERT_EQ(u"CSV.csv", suggestedFileName);
+    ASSERT_EQ(suggestedFileName, u"CSV.csv");
     
     {
         auto fileStream = System::MakeObject<System::IO::FileStream>(get_ArtifactsDir() + suggestedFileName, System::IO::FileMode::Create);
@@ -2006,10 +1997,10 @@ TEST_F(ExShape, SuggestedFileName)
 
 void ExShape::ObjectDidNotHaveSuggestedFileName()
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"ActiveX controls.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"ActiveX controls.docx"));
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
-    ASSERT_EQ(System::String::Empty, shape->get_OleFormat()->get_SuggestedFileName());
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
+    ASSERT_EQ(shape->get_OleFormat()->get_SuggestedFileName(), System::String::Empty);
 }
 
 namespace gtest_test
@@ -2029,20 +2020,20 @@ void ExShape::RenderOfficeMath()
     //ExFor:OfficeMath.GetMathRenderer
     //ExFor:NodeRendererBase.Save(String, ImageSaveOptions)
     //ExSummary:Shows how to render an Office Math object into an image file in the local file system.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Office math.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Office math.docx"));
     
-    auto math = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(Aspose::Words::NodeType::OfficeMath, 0, true));
+    auto math = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 0, true));
     
     // Create an "ImageSaveOptions" object to pass to the node renderer's "Save" method to modify
     // how it renders the OfficeMath node into an image.
-    auto saveOptions = System::MakeObject<Aspose::Words::Saving::ImageSaveOptions>(Aspose::Words::SaveFormat::Png);
+    auto saveOptions = System::MakeObject<Aspose::Words::Saving::ImageSaveOptions>(SaveFormat::Png);
     
     // Set the "Scale" property to 5 to render the object to five times its original size.
-    saveOptions->set_Scale(5.0f);
+    saveOptions->set_Scale(5);
     
     math->GetMathRenderer()->Save(get_ArtifactsDir() + u"Shape.RenderOfficeMath.png", saveOptions);
     //ExEnd
-    Aspose::Words::ApiExamples::TestUtil::VerifyImage(813, 87, get_ArtifactsDir() + u"Shape.RenderOfficeMath.png");
+    TestUtil::VerifyImage(813, 87, get_ArtifactsDir() + u"Shape.RenderOfficeMath.png");
 }
 
 namespace gtest_test
@@ -2057,15 +2048,15 @@ TEST_F(ExShape, RenderOfficeMath)
 
 void ExShape::OfficeMathDisplayException()
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Office math.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Office math.docx"));
     
-    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(Aspose::Words::NodeType::OfficeMath, 0, true));
-    officeMath->set_DisplayType(Aspose::Words::Math::OfficeMathDisplayType::Display);
+    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 0, true));
+    officeMath->set_DisplayType(OfficeMathDisplayType::Display);
     
-    ASSERT_THROW(static_cast<std::function<void()>>([&officeMath]() -> void
+    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&officeMath]() -> void
     {
-        officeMath->set_Justification(Aspose::Words::Math::OfficeMathJustification::Inline);
-    })(), System::ArgumentException);
+        officeMath->set_Justification(OfficeMathJustification::Inline);
+    }))(), System::ArgumentException);
 }
 
 namespace gtest_test
@@ -2080,12 +2071,12 @@ TEST_F(ExShape, OfficeMathDisplayException)
 
 void ExShape::OfficeMathDefaultValue()
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Office math.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Office math.docx"));
     
-    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(Aspose::Words::NodeType::OfficeMath, 6, true));
+    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 6, true));
     
-    ASSERT_EQ(Aspose::Words::Math::OfficeMathDisplayType::Inline, officeMath->get_DisplayType());
-    ASSERT_EQ(Aspose::Words::Math::OfficeMathJustification::Inline, officeMath->get_Justification());
+    ASSERT_EQ(officeMath->get_DisplayType(), OfficeMathDisplayType::Inline);
+    ASSERT_EQ(officeMath->get_Justification(), OfficeMathJustification::Inline);
 }
 
 namespace gtest_test
@@ -2109,24 +2100,24 @@ void ExShape::OfficeMath()
     //ExFor:OfficeMathDisplayType
     //ExFor:OfficeMathJustification
     //ExSummary:Shows how to set office math display formatting.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Office math.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Office math.docx"));
     
-    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(Aspose::Words::NodeType::OfficeMath, 0, true));
+    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 0, true));
     
     // OfficeMath nodes that are children of other OfficeMath nodes are always inline.
     // The node we are working with is the base node to change its location and display type.
-    ASSERT_EQ(Aspose::Words::Math::MathObjectType::OMathPara, officeMath->get_MathObjectType());
-    ASSERT_EQ(Aspose::Words::NodeType::OfficeMath, officeMath->get_NodeType());
-    ASPOSE_ASSERT_EQ(officeMath->get_ParentNode(), officeMath->get_ParentParagraph());
+    ASSERT_EQ(officeMath->get_MathObjectType(), MathObjectType::OMathPara);
+    ASSERT_EQ(officeMath->get_NodeType(), NodeType::OfficeMath);
+    ASPOSE_ASSERT_EQ(officeMath->get_ParentParagraph(), officeMath->get_ParentNode());
     
     // Change the location and display type of the OfficeMath node.
-    officeMath->set_DisplayType(Aspose::Words::Math::OfficeMathDisplayType::Display);
-    officeMath->set_Justification(Aspose::Words::Math::OfficeMathJustification::Left);
+    officeMath->set_DisplayType(OfficeMathDisplayType::Display);
+    officeMath->set_Justification(OfficeMathJustification::Left);
     
     doc->Save(get_ArtifactsDir() + u"Shape.OfficeMath.docx");
     //ExEnd
     
-    ASSERT_TRUE(Aspose::Words::ApiExamples::DocumentHelper::CompareDocs(get_ArtifactsDir() + u"Shape.OfficeMath.docx", get_GoldsDir() + u"Shape.OfficeMath Gold.docx"));
+    ASSERT_TRUE(DocumentHelper::CompareDocs(get_ArtifactsDir() + u"Shape.OfficeMath.docx", get_GoldsDir() + u"Shape.OfficeMath Gold.docx"));
 }
 
 namespace gtest_test
@@ -2141,15 +2132,15 @@ TEST_F(ExShape, OfficeMath)
 
 void ExShape::CannotBeSetDisplayWithInlineJustification()
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Office math.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Office math.docx"));
     
-    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(Aspose::Words::NodeType::OfficeMath, 0, true));
-    officeMath->set_DisplayType(Aspose::Words::Math::OfficeMathDisplayType::Display);
+    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 0, true));
+    officeMath->set_DisplayType(OfficeMathDisplayType::Display);
     
-    ASSERT_THROW(static_cast<std::function<void()>>([&officeMath]() -> void
+    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&officeMath]() -> void
     {
-        officeMath->set_Justification(Aspose::Words::Math::OfficeMathJustification::Inline);
-    })(), System::ArgumentException);
+        officeMath->set_Justification(OfficeMathJustification::Inline);
+    }))(), System::ArgumentException);
 }
 
 namespace gtest_test
@@ -2164,15 +2155,15 @@ TEST_F(ExShape, CannotBeSetDisplayWithInlineJustification)
 
 void ExShape::CannotBeSetInlineDisplayWithJustification()
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Office math.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Office math.docx"));
     
-    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(Aspose::Words::NodeType::OfficeMath, 0, true));
-    officeMath->set_DisplayType(Aspose::Words::Math::OfficeMathDisplayType::Inline);
+    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 0, true));
+    officeMath->set_DisplayType(OfficeMathDisplayType::Inline);
     
-    ASSERT_THROW(static_cast<std::function<void()>>([&officeMath]() -> void
+    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&officeMath]() -> void
     {
-        officeMath->set_Justification(Aspose::Words::Math::OfficeMathJustification::Center);
-    })(), System::ArgumentException);
+        officeMath->set_Justification(OfficeMathJustification::Center);
+    }))(), System::ArgumentException);
 }
 
 namespace gtest_test
@@ -2187,12 +2178,12 @@ TEST_F(ExShape, CannotBeSetInlineDisplayWithJustification)
 
 void ExShape::OfficeMathDisplayNestedObjects()
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Office math.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Office math.docx"));
     
-    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(Aspose::Words::NodeType::OfficeMath, 0, true));
+    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 0, true));
     
-    ASSERT_EQ(Aspose::Words::Math::OfficeMathDisplayType::Display, officeMath->get_DisplayType());
-    ASSERT_EQ(Aspose::Words::Math::OfficeMathJustification::Center, officeMath->get_Justification());
+    ASSERT_EQ(officeMath->get_DisplayType(), OfficeMathDisplayType::Display);
+    ASSERT_EQ(officeMath->get_Justification(), OfficeMathJustification::Center);
 }
 
 namespace gtest_test
@@ -2207,10 +2198,10 @@ TEST_F(ExShape, OfficeMathDisplayNestedObjects)
 
 void ExShape::WorkWithMathObjectType(int32_t index, Aspose::Words::Math::MathObjectType objectType)
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Office math.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Office math.docx"));
     
-    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(Aspose::Words::NodeType::OfficeMath, index, true));
-    ASSERT_EQ(objectType, officeMath->get_MathObjectType());
+    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, index, true));
+    ASSERT_EQ(officeMath->get_MathObjectType(), objectType);
 }
 
 namespace gtest_test
@@ -2224,11 +2215,11 @@ struct ExShape_WorkWithMathObjectType : public ExShape, public Aspose::Words::Ap
     {
         return
         {
-            std::make_tuple(0, Aspose::Words::Math::MathObjectType::OMathPara),
-            std::make_tuple(1, Aspose::Words::Math::MathObjectType::OMath),
-            std::make_tuple(2, Aspose::Words::Math::MathObjectType::Superscript),
-            std::make_tuple(3, Aspose::Words::Math::MathObjectType::Argument),
-            std::make_tuple(4, Aspose::Words::Math::MathObjectType::SuperscriptPart),
+            std::make_tuple(0, MathObjectType::OMathPara),
+            std::make_tuple(1, MathObjectType::OMath),
+            std::make_tuple(2, MathObjectType::Superscript),
+            std::make_tuple(3, MathObjectType::Argument),
+            std::make_tuple(4, MathObjectType::SuperscriptPart),
         };
     }
 };
@@ -2265,10 +2256,10 @@ void ExShape::AspectRatio(bool lockAspectRatio)
     doc->Save(get_ArtifactsDir() + u"Shape.AspectRatio.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.AspectRatio.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.AspectRatio.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASPOSE_ASSERT_EQ(lockAspectRatio, shape->get_AspectRatioLocked());
+    ASPOSE_ASSERT_EQ(shape->get_AspectRatioLocked(), lockAspectRatio);
 }
 
 namespace gtest_test
@@ -2309,8 +2300,8 @@ void ExShape::MarkupLanguageByDefault()
     
     System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertImage(get_ImageDir() + u"Transparent background logo.png");
     
-    ASSERT_EQ(Aspose::Words::Drawing::ShapeMarkupLanguage::Dml, shape->get_MarkupLanguage());
-    ASPOSE_ASSERT_EQ(System::Drawing::SizeF(300.0f, 300.0f), shape->get_SizeInPoints());
+    ASSERT_EQ(shape->get_MarkupLanguage(), ShapeMarkupLanguage::Dml);
+    ASPOSE_ASSERT_EQ(shape->get_SizeInPoints(), System::Drawing::SizeF(static_cast<float>(300.0f), static_cast<float>(300.0f)));
     //ExEnd
 }
 
@@ -2332,9 +2323,9 @@ void ExShape::MarkupLanguageForDifferentMsWordVersions(Aspose::Words::Settings::
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     builder->InsertImage(get_ImageDir() + u"Transparent background logo.png");
     
-    for (auto&& shape : System::IterateOver(doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()))
+    for (auto&& shape : System::IterateOver(doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()))
     {
-        ASSERT_EQ(shapeMarkupLanguage, shape->get_MarkupLanguage());
+        ASSERT_EQ(shape->get_MarkupLanguage(), shapeMarkupLanguage);
     }
 }
 
@@ -2349,13 +2340,13 @@ struct ExShape_MarkupLanguageForDifferentMsWordVersions : public ExShape, public
     {
         return
         {
-            std::make_tuple(Aspose::Words::Settings::MsWordVersion::Word2000, Aspose::Words::Drawing::ShapeMarkupLanguage::Vml),
-            std::make_tuple(Aspose::Words::Settings::MsWordVersion::Word2002, Aspose::Words::Drawing::ShapeMarkupLanguage::Vml),
-            std::make_tuple(Aspose::Words::Settings::MsWordVersion::Word2003, Aspose::Words::Drawing::ShapeMarkupLanguage::Vml),
-            std::make_tuple(Aspose::Words::Settings::MsWordVersion::Word2007, Aspose::Words::Drawing::ShapeMarkupLanguage::Vml),
-            std::make_tuple(Aspose::Words::Settings::MsWordVersion::Word2010, Aspose::Words::Drawing::ShapeMarkupLanguage::Dml),
-            std::make_tuple(Aspose::Words::Settings::MsWordVersion::Word2013, Aspose::Words::Drawing::ShapeMarkupLanguage::Dml),
-            std::make_tuple(Aspose::Words::Settings::MsWordVersion::Word2016, Aspose::Words::Drawing::ShapeMarkupLanguage::Dml),
+            std::make_tuple(MsWordVersion::Word2000, ShapeMarkupLanguage::Vml),
+            std::make_tuple(MsWordVersion::Word2002, ShapeMarkupLanguage::Vml),
+            std::make_tuple(MsWordVersion::Word2003, ShapeMarkupLanguage::Vml),
+            std::make_tuple(MsWordVersion::Word2007, ShapeMarkupLanguage::Vml),
+            std::make_tuple(MsWordVersion::Word2010, ShapeMarkupLanguage::Dml),
+            std::make_tuple(MsWordVersion::Word2013, ShapeMarkupLanguage::Dml),
+            std::make_tuple(MsWordVersion::Word2016, ShapeMarkupLanguage::Dml),
         };
     }
 };
@@ -2384,7 +2375,7 @@ void ExShape::Stroke()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 100, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 100, 200, 200, Aspose::Words::Drawing::WrapType::None);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, RelativeHorizontalPosition::LeftMargin, static_cast<double>(100), RelativeVerticalPosition::TopMargin, static_cast<double>(100), static_cast<double>(200), static_cast<double>(200), WrapType::None);
     
     // Basic shapes, such as the rectangle, have two visible parts.
     // 1 -  The fill, which applies to the area within the outline of the shape:
@@ -2396,26 +2387,26 @@ void ExShape::Stroke()
     stroke->set_On(true);
     stroke->set_Weight(5);
     stroke->set_Color(System::Drawing::Color::get_Red());
-    stroke->set_DashStyle(Aspose::Words::Drawing::DashStyle::ShortDashDotDot);
-    stroke->set_JoinStyle(Aspose::Words::Drawing::JoinStyle::Miter);
-    stroke->set_EndCap(Aspose::Words::Drawing::EndCap::Square);
-    stroke->set_LineStyle(Aspose::Words::Drawing::ShapeLineStyle::Triple);
-    stroke->get_Fill()->TwoColorGradient(System::Drawing::Color::get_Red(), System::Drawing::Color::get_Blue(), Aspose::Words::Drawing::GradientStyle::Vertical, Aspose::Words::Drawing::GradientVariant::Variant1);
+    stroke->set_DashStyle(DashStyle::ShortDashDotDot);
+    stroke->set_JoinStyle(JoinStyle::Miter);
+    stroke->set_EndCap(EndCap::Square);
+    stroke->set_LineStyle(ShapeLineStyle::Triple);
+    stroke->get_Fill()->TwoColorGradient(System::Drawing::Color::get_Red(), System::Drawing::Color::get_Blue(), GradientStyle::Vertical, GradientVariant::Variant1);
     
     doc->Save(get_ArtifactsDir() + u"Shape.Stroke.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Stroke.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Stroke.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     stroke = shape->get_Stroke();
     
-    ASPOSE_ASSERT_EQ(true, stroke->get_On());
-    ASPOSE_ASSERT_EQ(5, stroke->get_Weight());
-    ASSERT_EQ(System::Drawing::Color::get_Red().ToArgb(), stroke->get_Color().ToArgb());
-    ASSERT_EQ(Aspose::Words::Drawing::DashStyle::ShortDashDotDot, stroke->get_DashStyle());
-    ASSERT_EQ(Aspose::Words::Drawing::JoinStyle::Miter, stroke->get_JoinStyle());
-    ASSERT_EQ(Aspose::Words::Drawing::EndCap::Square, stroke->get_EndCap());
-    ASSERT_EQ(Aspose::Words::Drawing::ShapeLineStyle::Triple, stroke->get_LineStyle());
+    ASPOSE_ASSERT_EQ(stroke->get_On(), true);
+    ASPOSE_ASSERT_EQ(stroke->get_Weight(), 5);
+    ASSERT_EQ(stroke->get_Color().ToArgb(), System::Drawing::Color::get_Red().ToArgb());
+    ASSERT_EQ(stroke->get_DashStyle(), DashStyle::ShortDashDotDot);
+    ASSERT_EQ(stroke->get_JoinStyle(), JoinStyle::Miter);
+    ASSERT_EQ(stroke->get_EndCap(), EndCap::Square);
+    ASSERT_EQ(stroke->get_LineStyle(), ShapeLineStyle::Triple);
 }
 
 namespace gtest_test
@@ -2475,11 +2466,11 @@ void ExShape::InsertOlePackage()
     doc->Save(get_ArtifactsDir() + u"Shape.InsertOlePackage.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.InsertOlePackage.docx");
-    auto getShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.InsertOlePackage.docx"));
+    auto getShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASSERT_EQ(u"Package file name.zip", getShape->get_OleFormat()->get_OlePackage()->get_FileName());
-    ASSERT_EQ(u"Package display name.zip", getShape->get_OleFormat()->get_OlePackage()->get_DisplayName());
+    ASSERT_EQ(getShape->get_OleFormat()->get_OlePackage()->get_FileName(), u"Package file name.zip");
+    ASSERT_EQ(getShape->get_OleFormat()->get_OlePackage()->get_DisplayName(), u"Package display name.zip");
 }
 
 namespace gtest_test
@@ -2500,8 +2491,8 @@ void ExShape::GetAccessToOlePackage()
     System::SharedPtr<Aspose::Words::Drawing::Shape> oleObject = builder->InsertOleObject(get_MyDir() + u"Spreadsheet.xlsx", false, false, nullptr);
     System::SharedPtr<Aspose::Words::Drawing::Shape> oleObjectAsOlePackage = builder->InsertOleObject(get_MyDir() + u"Spreadsheet.xlsx", u"Excel.Sheet", false, false, nullptr);
     
-    ASPOSE_ASSERT_EQ(nullptr, oleObject->get_OleFormat()->get_OlePackage());
-    ASPOSE_ASSERT_EQ(System::ObjectExt::GetType<Aspose::Words::Drawing::OlePackage>(), System::ObjectExt::GetType(oleObjectAsOlePackage->get_OleFormat()->get_OlePackage()));
+    ASPOSE_ASSERT_EQ(oleObject->get_OleFormat()->get_OlePackage(), nullptr);
+    ASPOSE_ASSERT_EQ(System::ObjectExt::GetType(oleObjectAsOlePackage->get_OleFormat()->get_OlePackage()), System::ObjectExt::GetType<Aspose::Words::Drawing::OlePackage>());
 }
 
 namespace gtest_test
@@ -2519,7 +2510,7 @@ void ExShape::Resize()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 200, 300);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(200), static_cast<double>(300));
     shape->set_Height(300);
     shape->set_Width(500);
     shape->set_Rotation(30);
@@ -2544,7 +2535,7 @@ void ExShape::Calendar()
     
     builder->StartTable();
     builder->get_RowFormat()->set_Height(100);
-    builder->get_RowFormat()->set_HeightRule(Aspose::Words::HeightRule::Exactly);
+    builder->get_RowFormat()->set_HeightRule(HeightRule::Exactly);
     
     for (int32_t i = 0; i < 31; i++)
     {
@@ -2558,18 +2549,18 @@ void ExShape::Calendar()
     
     builder->EndTable();
     
-    System::SharedPtr<Aspose::Words::NodeCollection> runs = doc->GetChildNodes(Aspose::Words::NodeType::Run, true);
+    System::SharedPtr<Aspose::Words::NodeCollection> runs = doc->GetChildNodes(NodeType::Run, true);
     int32_t num = 1;
     
-    for (auto&& run : System::IterateOver(runs->LINQ_OfType<System::SharedPtr<Aspose::Words::Run> >()))
+    for (auto&& run : System::IterateOver(runs->LINQ_OfType<System::SharedPtr<Aspose::Words::Run>>()))
     {
-        auto watermark = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::TextPlainText);
-        watermark->set_RelativeHorizontalPosition(Aspose::Words::Drawing::RelativeHorizontalPosition::Page);
-        watermark->set_RelativeVerticalPosition(Aspose::Words::Drawing::RelativeVerticalPosition::Page);
+        auto watermark = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::TextPlainText);
+        watermark->set_RelativeHorizontalPosition(RelativeHorizontalPosition::Page);
+        watermark->set_RelativeVerticalPosition(RelativeVerticalPosition::Page);
         watermark->set_Width(30);
         watermark->set_Height(30);
-        watermark->set_HorizontalAlignment(Aspose::Words::Drawing::HorizontalAlignment::Center);
-        watermark->set_VerticalAlignment(Aspose::Words::Drawing::VerticalAlignment::Center);
+        watermark->set_HorizontalAlignment(HorizontalAlignment::Center);
+        watermark->set_VerticalAlignment(VerticalAlignment::Center);
         watermark->set_Rotation(-40);
         
         
@@ -2589,14 +2580,14 @@ void ExShape::Calendar()
     
     doc->Save(get_ArtifactsDir() + u"Shape.Calendar.docx");
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Calendar.docx");
-    System::SharedPtr<System::Collections::Generic::List<System::SharedPtr<Aspose::Words::Drawing::Shape>>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_Cast<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToList();
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Calendar.docx"));
+    System::SharedPtr<System::Collections::Generic::List<System::SharedPtr<Aspose::Words::Drawing::Shape>>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_Cast<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToList();
     
-    ASSERT_EQ(31, shapes->get_Count());
+    ASSERT_EQ(shapes->get_Count(), 31);
     
     for (auto&& shape : shapes)
     {
-        Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextPlainText, System::String::Format(u"Watermark_{0}", shapes->IndexOf(shape) + 1), 30.0, 30.0, 0.0, 0.0, shape);
+        TestUtil::VerifyShape(ShapeType::TextPlainText, System::String::Format(u"Watermark_{0}", shapes->IndexOf(shape) + 1), 30.0, 30.0, 0.0, 0.0, shape);
     }
 }
 
@@ -2623,19 +2614,19 @@ void ExShape::IsLayoutInCell(bool isLayoutInCell)
     builder->InsertCell();
     builder->EndTable();
     
-    auto tableStyle = System::ExplicitCast<Aspose::Words::TableStyle>(doc->get_Styles()->Add(Aspose::Words::StyleType::Table, u"MyTableStyle1"));
+    auto tableStyle = System::ExplicitCast<Aspose::Words::TableStyle>(doc->get_Styles()->Add(StyleType::Table, u"MyTableStyle1"));
     tableStyle->set_BottomPadding(20);
     tableStyle->set_LeftPadding(10);
     tableStyle->set_RightPadding(10);
     tableStyle->set_TopPadding(20);
     tableStyle->get_Borders()->set_Color(System::Drawing::Color::get_Black());
-    tableStyle->get_Borders()->set_LineStyle(Aspose::Words::LineStyle::Single);
+    tableStyle->get_Borders()->set_LineStyle(LineStyle::Single);
     
     table->set_Style(tableStyle);
     
     builder->MoveTo(table->get_FirstRow()->get_FirstCell()->get_FirstParagraph());
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, Aspose::Words::Drawing::RelativeHorizontalPosition::LeftMargin, 50, Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin, 100, 100, 100, Aspose::Words::Drawing::WrapType::None);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, RelativeHorizontalPosition::LeftMargin, static_cast<double>(50), RelativeVerticalPosition::TopMargin, static_cast<double>(100), static_cast<double>(100), static_cast<double>(100), WrapType::None);
     
     // Set the "IsLayoutInCell" property to "true" to display the shape as an inline element inside the cell's paragraph.
     // The coordinate origin that will determine the shape's location will be the top left corner of the shape's cell.
@@ -2646,16 +2637,16 @@ void ExShape::IsLayoutInCell(bool isLayoutInCell)
     shape->set_IsLayoutInCell(isLayoutInCell);
     
     // We can only apply the "IsLayoutInCell" property to floating shapes.
-    shape->set_WrapType(Aspose::Words::Drawing::WrapType::None);
+    shape->set_WrapType(WrapType::None);
     
     doc->Save(get_ArtifactsDir() + u"Shape.LayoutInTableCell.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.LayoutInTableCell.docx");
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.LayoutInTableCell.docx"));
     table = doc->get_FirstSection()->get_Body()->get_Tables()->idx_get(0);
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(table->get_FirstRow()->get_FirstCell()->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(table->get_FirstRow()->get_FirstCell()->GetChild(NodeType::Shape, 0, true));
     
-    ASPOSE_ASSERT_EQ(isLayoutInCell, shape->get_IsLayoutInCell());
+    ASPOSE_ASSERT_EQ(shape->get_IsLayoutInCell(), isLayoutInCell);
 }
 
 namespace gtest_test
@@ -2698,25 +2689,25 @@ void ExShape::ShapeInsertion()
     
     // Below are two wrapping types that shapes may have.
     // 1 -  Floating:
-    builder->InsertShape(Aspose::Words::Drawing::ShapeType::TopCornersRounded, Aspose::Words::Drawing::RelativeHorizontalPosition::Page, 100, Aspose::Words::Drawing::RelativeVerticalPosition::Page, 100, 50, 50, Aspose::Words::Drawing::WrapType::None);
+    builder->InsertShape(ShapeType::TopCornersRounded, RelativeHorizontalPosition::Page, static_cast<double>(100), RelativeVerticalPosition::Page, static_cast<double>(100), static_cast<double>(50), static_cast<double>(50), WrapType::None);
     
     // 2 -  Inline:
-    builder->InsertShape(Aspose::Words::Drawing::ShapeType::DiagonalCornersRounded, 50, 50);
+    builder->InsertShape(ShapeType::DiagonalCornersRounded, static_cast<double>(50), static_cast<double>(50));
     
     // If you need to create "non-primitive" shapes, such as SingleCornerSnipped, TopCornersSnipped, DiagonalCornersSnipped,
     // TopCornersOneRoundedOneSnipped, SingleCornerRounded, TopCornersRounded, or DiagonalCornersRounded,
     // then save the document with "Strict" or "Transitional" compliance, which allows saving shape as DML.
-    auto saveOptions = System::MakeObject<Aspose::Words::Saving::OoxmlSaveOptions>(Aspose::Words::SaveFormat::Docx);
-    saveOptions->set_Compliance(Aspose::Words::Saving::OoxmlCompliance::Iso29500_2008_Transitional);
+    auto saveOptions = System::MakeObject<Aspose::Words::Saving::OoxmlSaveOptions>(SaveFormat::Docx);
+    saveOptions->set_Compliance(OoxmlCompliance::Iso29500_2008_Transitional);
     
     doc->Save(get_ArtifactsDir() + u"Shape.ShapeInsertion.docx", saveOptions);
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.ShapeInsertion.docx");
-    System::SharedPtr<System::Collections::Generic::List<System::SharedPtr<Aspose::Words::Drawing::Shape>>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_Cast<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToList();
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.ShapeInsertion.docx"));
+    System::SharedPtr<System::Collections::Generic::List<System::SharedPtr<Aspose::Words::Drawing::Shape>>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_Cast<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToList();
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TopCornersRounded, u"TopCornersRounded 100002", 50.0, 50.0, 100.0, 100.0, shapes->idx_get(0));
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::DiagonalCornersRounded, u"DiagonalCornersRounded 100004", 50.0, 50.0, 0.0, 0.0, shapes->idx_get(1));
+    TestUtil::VerifyShape(ShapeType::TopCornersRounded, u"TopCornersRounded 100002", 50.0, 50.0, 100.0, 100.0, shapes->idx_get(0));
+    TestUtil::VerifyShape(ShapeType::DiagonalCornersRounded, u"DiagonalCornersRounded 100004", 50.0, 50.0, 0.0, 0.0, shapes->idx_get(1));
 }
 
 namespace gtest_test
@@ -2731,8 +2722,8 @@ TEST_F(ExShape, ShapeInsertion)
 
 void ExShape::VisitShapes()
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Revision shape.docx");
-    ASSERT_EQ(2, doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->get_Count());
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Revision shape.docx"));
+    ASSERT_EQ(doc->GetChildNodes(NodeType::Shape, true)->get_Count(), 2);
     //ExSkip
     
     auto visitor = System::MakeObject<Aspose::Words::ApiExamples::ExShape::ShapeAppearancePrinter>();
@@ -2781,17 +2772,17 @@ void ExShape::SignatureLine()
     // customize using the "SignatureLineOptions" object we have created above.
     // If we insert a shape whose coordinates originate at the bottom right hand corner of the page,
     // we will need to supply negative x and y coordinates to bring the shape into view.
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertSignatureLine(options, Aspose::Words::Drawing::RelativeHorizontalPosition::RightMargin, -170.0, Aspose::Words::Drawing::RelativeVerticalPosition::BottomMargin, -60.0, Aspose::Words::Drawing::WrapType::None);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertSignatureLine(options, RelativeHorizontalPosition::RightMargin, -170.0, RelativeVerticalPosition::BottomMargin, -60.0, WrapType::None);
     
     ASSERT_TRUE(shape->get_IsSignatureLine());
     
     // Verify the properties of our signature line via its Shape object.
     System::SharedPtr<Aspose::Words::Drawing::SignatureLine> signatureLine = shape->get_SignatureLine();
     
-    ASSERT_EQ(u"john.doe@management.com", signatureLine->get_Email());
-    ASSERT_EQ(u"John Doe", signatureLine->get_Signer());
-    ASSERT_EQ(u"Senior Manager", signatureLine->get_SignerTitle());
-    ASSERT_EQ(u"Please sign here", signatureLine->get_Instructions());
+    ASSERT_EQ(signatureLine->get_Email(), u"john.doe@management.com");
+    ASSERT_EQ(signatureLine->get_Signer(), u"John Doe");
+    ASSERT_EQ(signatureLine->get_SignerTitle(), u"Senior Manager");
+    ASSERT_EQ(signatureLine->get_Instructions(), u"Please sign here");
     ASSERT_TRUE(signatureLine->get_ShowDate());
     ASSERT_TRUE(signatureLine->get_AllowComments());
     ASSERT_TRUE(signatureLine->get_DefaultInstructions());
@@ -2799,18 +2790,18 @@ void ExShape::SignatureLine()
     doc->Save(get_ArtifactsDir() + u"Shape.SignatureLine.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.SignatureLine.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.SignatureLine.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Image, System::String::Empty, 192.75, 96.75, -60.0, -170.0, shape);
+    TestUtil::VerifyShape(ShapeType::Image, System::String::Empty, 192.75, 96.75, -60.0, -170.0, shape);
     ASSERT_TRUE(shape->get_IsSignatureLine());
     
     signatureLine = shape->get_SignatureLine();
     
-    ASSERT_EQ(u"john.doe@management.com", signatureLine->get_Email());
-    ASSERT_EQ(u"John Doe", signatureLine->get_Signer());
-    ASSERT_EQ(u"Senior Manager", signatureLine->get_SignerTitle());
-    ASSERT_EQ(u"Please sign here", signatureLine->get_Instructions());
+    ASSERT_EQ(signatureLine->get_Email(), u"john.doe@management.com");
+    ASSERT_EQ(signatureLine->get_Signer(), u"John Doe");
+    ASSERT_EQ(signatureLine->get_SignerTitle(), u"Senior Manager");
+    ASSERT_EQ(signatureLine->get_Instructions(), u"Please sign here");
     ASSERT_TRUE(signatureLine->get_ShowDate());
     ASSERT_TRUE(signatureLine->get_AllowComments());
     ASSERT_TRUE(signatureLine->get_DefaultInstructions());
@@ -2839,7 +2830,7 @@ void ExShape::TextBoxLayoutFlow(Aspose::Words::Drawing::LayoutFlow layoutFlow)
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 150, 100);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape = builder->InsertShape(ShapeType::TextBox, static_cast<double>(150), static_cast<double>(100));
     System::SharedPtr<Aspose::Words::Drawing::TextBox> textBox = textBoxShape->get_TextBox();
     
     // Move the document builder to inside the TextBox and add text.
@@ -2853,34 +2844,31 @@ void ExShape::TextBoxLayoutFlow(Aspose::Words::Drawing::LayoutFlow layoutFlow)
     doc->Save(get_ArtifactsDir() + u"Shape.TextBoxLayoutFlow.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.TextBoxLayoutFlow.docx");
-    textBoxShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.TextBoxLayoutFlow.docx"));
+    textBoxShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, u"TextBox 100002", 150.0, 100.0, 0.0, 0.0, textBoxShape);
+    TestUtil::VerifyShape(ShapeType::TextBox, u"TextBox 100002", 150.0, 100.0, 0.0, 0.0, textBoxShape);
     
     Aspose::Words::Drawing::LayoutFlow expectedLayoutFlow;
     
     switch (layoutFlow)
     {
-        case Aspose::Words::Drawing::LayoutFlow::BottomToTop:
-        case Aspose::Words::Drawing::LayoutFlow::Horizontal:
-        case Aspose::Words::Drawing::LayoutFlow::TopToBottomIdeographic:
-        case Aspose::Words::Drawing::LayoutFlow::Vertical:
+        case LayoutFlow::BottomToTop:
+        case LayoutFlow::Horizontal:
+        case LayoutFlow::TopToBottomIdeographic:
+        case LayoutFlow::Vertical:
             expectedLayoutFlow = layoutFlow;
             break;
-        
-        case Aspose::Words::Drawing::LayoutFlow::TopToBottom:
-            expectedLayoutFlow = Aspose::Words::Drawing::LayoutFlow::Vertical;
+        case LayoutFlow::TopToBottom:
+            expectedLayoutFlow = LayoutFlow::Vertical;
             break;
-        
-        default: 
-            expectedLayoutFlow = Aspose::Words::Drawing::LayoutFlow::Horizontal;
+        default:
+            expectedLayoutFlow = LayoutFlow::Horizontal;
             break;
-        
     }
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyTextBox(expectedLayoutFlow, false, Aspose::Words::Drawing::TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, textBoxShape->get_TextBox());
-    ASSERT_EQ(u"Hello world!\rHello again!", textBoxShape->GetText().Trim());
+    TestUtil::VerifyTextBox(expectedLayoutFlow, false, TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, textBoxShape->get_TextBox());
+    ASSERT_EQ(textBoxShape->GetText().Trim(), u"Hello world!\rHello again!");
 }
 
 namespace gtest_test
@@ -2894,12 +2882,12 @@ struct ExShape_TextBoxLayoutFlow : public ExShape, public Aspose::Words::ApiExam
     {
         return
         {
-            std::make_tuple(Aspose::Words::Drawing::LayoutFlow::Vertical),
-            std::make_tuple(Aspose::Words::Drawing::LayoutFlow::Horizontal),
-            std::make_tuple(Aspose::Words::Drawing::LayoutFlow::HorizontalIdeographic),
-            std::make_tuple(Aspose::Words::Drawing::LayoutFlow::BottomToTop),
-            std::make_tuple(Aspose::Words::Drawing::LayoutFlow::TopToBottom),
-            std::make_tuple(Aspose::Words::Drawing::LayoutFlow::TopToBottomIdeographic),
+            std::make_tuple(LayoutFlow::Vertical),
+            std::make_tuple(LayoutFlow::Horizontal),
+            std::make_tuple(LayoutFlow::HorizontalIdeographic),
+            std::make_tuple(LayoutFlow::BottomToTop),
+            std::make_tuple(LayoutFlow::TopToBottom),
+            std::make_tuple(LayoutFlow::TopToBottomIdeographic),
         };
     }
 };
@@ -2923,13 +2911,13 @@ void ExShape::TextBoxFitShapeToText()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 150, 100);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape = builder->InsertShape(ShapeType::TextBox, static_cast<double>(150), static_cast<double>(100));
     System::SharedPtr<Aspose::Words::Drawing::TextBox> textBox = textBoxShape->get_TextBox();
     
     // Apply these values to both these members to get the parent shape to fit
     // tightly around the text contents, ignoring the dimensions we have set.
     textBox->set_FitShapeToText(true);
-    textBox->set_TextBoxWrapMode(Aspose::Words::Drawing::TextBoxWrapMode::None);
+    textBox->set_TextBoxWrapMode(TextBoxWrapMode::None);
     
     builder->MoveTo(textBoxShape->get_LastParagraph());
     builder->Write(u"Text fit tightly inside textbox.");
@@ -2937,12 +2925,12 @@ void ExShape::TextBoxFitShapeToText()
     doc->Save(get_ArtifactsDir() + u"Shape.TextBoxFitShapeToText.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.TextBoxFitShapeToText.docx");
-    textBoxShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.TextBoxFitShapeToText.docx"));
+    textBoxShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, u"TextBox 100002", 150.0, 100.0, 0.0, 0.0, textBoxShape);
-    Aspose::Words::ApiExamples::TestUtil::VerifyTextBox(Aspose::Words::Drawing::LayoutFlow::Horizontal, true, Aspose::Words::Drawing::TextBoxWrapMode::None, 3.6, 3.6, 7.2, 7.2, textBoxShape->get_TextBox());
-    ASSERT_EQ(u"Text fit tightly inside textbox.", textBoxShape->GetText().Trim());
+    TestUtil::VerifyShape(ShapeType::TextBox, u"TextBox 100002", 150.0, 100.0, 0.0, 0.0, textBoxShape);
+    TestUtil::VerifyTextBox(LayoutFlow::Horizontal, true, TextBoxWrapMode::None, 3.6, 3.6, 7.2, 7.2, textBoxShape->get_TextBox());
+    ASSERT_EQ(textBoxShape->GetText().Trim(), u"Text fit tightly inside textbox.");
 }
 
 namespace gtest_test
@@ -2968,7 +2956,7 @@ void ExShape::TextBoxMargins()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // Insert another textbox with specific margins.
-    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 100, 100);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape = builder->InsertShape(ShapeType::TextBox, static_cast<double>(100), static_cast<double>(100));
     System::SharedPtr<Aspose::Words::Drawing::TextBox> textBox = textBoxShape->get_TextBox();
     textBox->set_InternalMarginTop(15);
     textBox->set_InternalMarginBottom(15);
@@ -2981,12 +2969,12 @@ void ExShape::TextBoxMargins()
     doc->Save(get_ArtifactsDir() + u"Shape.TextBoxMargins.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.TextBoxMargins.docx");
-    textBoxShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.TextBoxMargins.docx"));
+    textBoxShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, u"TextBox 100002", 100.0, 100.0, 0.0, 0.0, textBoxShape);
-    Aspose::Words::ApiExamples::TestUtil::VerifyTextBox(Aspose::Words::Drawing::LayoutFlow::Horizontal, false, Aspose::Words::Drawing::TextBoxWrapMode::Square, 15.0, 15.0, 15.0, 15.0, textBoxShape->get_TextBox());
-    ASSERT_EQ(u"Text placed according to textbox margins.", textBoxShape->GetText().Trim());
+    TestUtil::VerifyShape(ShapeType::TextBox, u"TextBox 100002", 100.0, 100.0, 0.0, 0.0, textBoxShape);
+    TestUtil::VerifyTextBox(LayoutFlow::Horizontal, false, TextBoxWrapMode::Square, 15.0, 15.0, 15.0, 15.0, textBoxShape->get_TextBox());
+    ASSERT_EQ(textBoxShape->GetText().Trim(), u"Text placed according to textbox margins.");
 }
 
 namespace gtest_test
@@ -3008,7 +2996,7 @@ void ExShape::TextBoxContentsWrapMode(Aspose::Words::Drawing::TextBoxWrapMode te
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 300, 300);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape = builder->InsertShape(ShapeType::TextBox, static_cast<double>(300), static_cast<double>(300));
     System::SharedPtr<Aspose::Words::Drawing::TextBox> textBox = textBoxShape->get_TextBox();
     
     // Set the "TextBoxWrapMode" property to "TextBoxWrapMode.None" to increase the text box's width
@@ -3024,12 +3012,12 @@ void ExShape::TextBoxContentsWrapMode(Aspose::Words::Drawing::TextBoxWrapMode te
     doc->Save(get_ArtifactsDir() + u"Shape.TextBoxContentsWrapMode.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.TextBoxContentsWrapMode.docx");
-    textBoxShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.TextBoxContentsWrapMode.docx"));
+    textBoxShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, u"TextBox 100002", 300.0, 300.0, 0.0, 0.0, textBoxShape);
-    Aspose::Words::ApiExamples::TestUtil::VerifyTextBox(Aspose::Words::Drawing::LayoutFlow::Horizontal, false, textBoxWrapMode, 3.6, 3.6, 7.2, 7.2, textBoxShape->get_TextBox());
-    ASSERT_EQ(u"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", textBoxShape->GetText().Trim());
+    TestUtil::VerifyShape(ShapeType::TextBox, u"TextBox 100002", 300.0, 300.0, 0.0, 0.0, textBoxShape);
+    TestUtil::VerifyTextBox(LayoutFlow::Horizontal, false, textBoxWrapMode, 3.6, 3.6, 7.2, 7.2, textBoxShape->get_TextBox());
+    ASSERT_EQ(textBoxShape->GetText().Trim(), (u"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."));
 }
 
 namespace gtest_test
@@ -3043,8 +3031,8 @@ struct ExShape_TextBoxContentsWrapMode : public ExShape, public Aspose::Words::A
     {
         return
         {
-            std::make_tuple(Aspose::Words::Drawing::TextBoxWrapMode::None),
-            std::make_tuple(Aspose::Words::Drawing::TextBoxWrapMode::Square),
+            std::make_tuple(TextBoxWrapMode::None),
+            std::make_tuple(TextBoxWrapMode::Square),
         };
     }
 };
@@ -3065,12 +3053,12 @@ void ExShape::TextBoxShapeType()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // Set compatibility options to correctly using of VerticalAnchor property.
-    doc->get_CompatibilityOptions()->OptimizeFor(Aspose::Words::Settings::MsWordVersion::Word2016);
+    doc->get_CompatibilityOptions()->OptimizeFor(MsWordVersion::Word2016);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 100, 100);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape = builder->InsertShape(ShapeType::TextBox, static_cast<double>(100), static_cast<double>(100));
     // Not all formats are compatible with this one.
     // For most of the incompatible formats, AW generated warnings on save, so use doc.WarningCallback to check it.
-    textBoxShape->get_TextBox()->set_VerticalAnchor(Aspose::Words::Drawing::TextBoxAnchor::Bottom);
+    textBoxShape->get_TextBox()->set_VerticalAnchor(TextBoxAnchor::Bottom);
     
     builder->MoveTo(textBoxShape->get_LastParagraph());
     builder->Write(u"Text placed bottom");
@@ -3099,19 +3087,19 @@ void ExShape::CreateLinkBetweenTextBoxes()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape1 = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 100, 100);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape1 = builder->InsertShape(ShapeType::TextBox, static_cast<double>(100), static_cast<double>(100));
     System::SharedPtr<Aspose::Words::Drawing::TextBox> textBox1 = textBoxShape1->get_TextBox();
     builder->Writeln();
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape2 = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 100, 100);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape2 = builder->InsertShape(ShapeType::TextBox, static_cast<double>(100), static_cast<double>(100));
     System::SharedPtr<Aspose::Words::Drawing::TextBox> textBox2 = textBoxShape2->get_TextBox();
     builder->Writeln();
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape3 = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 100, 100);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape3 = builder->InsertShape(ShapeType::TextBox, static_cast<double>(100), static_cast<double>(100));
     System::SharedPtr<Aspose::Words::Drawing::TextBox> textBox3 = textBoxShape3->get_TextBox();
     builder->Writeln();
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape4 = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 100, 100);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> textBoxShape4 = builder->InsertShape(ShapeType::TextBox, static_cast<double>(100), static_cast<double>(100));
     System::SharedPtr<Aspose::Words::Drawing::TextBox> textBox4 = textBoxShape4->get_TextBox();
     
     // Create links between some of the text boxes.
@@ -3156,24 +3144,24 @@ void ExShape::CreateLinkBetweenTextBoxes()
     doc->Save(get_ArtifactsDir() + u"Shape.CreateLinkBetweenTextBoxes.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.CreateLinkBetweenTextBoxes.docx");
-    System::SharedPtr<System::Collections::Generic::List<System::SharedPtr<Aspose::Words::Drawing::Shape>>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToList();
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.CreateLinkBetweenTextBoxes.docx"));
+    System::SharedPtr<System::Collections::Generic::List<System::SharedPtr<Aspose::Words::Drawing::Shape>>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToList();
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, u"TextBox 100002", 100.0, 100.0, 0.0, 0.0, shapes->idx_get(0));
-    Aspose::Words::ApiExamples::TestUtil::VerifyTextBox(Aspose::Words::Drawing::LayoutFlow::Horizontal, false, Aspose::Words::Drawing::TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, shapes->idx_get(0)->get_TextBox());
-    ASSERT_EQ(System::String::Empty, shapes->idx_get(0)->GetText().Trim());
+    TestUtil::VerifyShape(ShapeType::TextBox, u"TextBox 100002", 100.0, 100.0, 0.0, 0.0, shapes->idx_get(0));
+    TestUtil::VerifyTextBox(LayoutFlow::Horizontal, false, TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, shapes->idx_get(0)->get_TextBox());
+    ASSERT_EQ(shapes->idx_get(0)->GetText().Trim(), System::String::Empty);
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, u"TextBox 100004", 100.0, 100.0, 0.0, 0.0, shapes->idx_get(1));
-    Aspose::Words::ApiExamples::TestUtil::VerifyTextBox(Aspose::Words::Drawing::LayoutFlow::Horizontal, false, Aspose::Words::Drawing::TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, shapes->idx_get(1)->get_TextBox());
-    ASSERT_EQ(System::String::Empty, shapes->idx_get(1)->GetText().Trim());
+    TestUtil::VerifyShape(ShapeType::TextBox, u"TextBox 100004", 100.0, 100.0, 0.0, 0.0, shapes->idx_get(1));
+    TestUtil::VerifyTextBox(LayoutFlow::Horizontal, false, TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, shapes->idx_get(1)->get_TextBox());
+    ASSERT_EQ(shapes->idx_get(1)->GetText().Trim(), System::String::Empty);
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::Rectangle, u"TextBox 100006", 100.0, 100.0, 0.0, 0.0, shapes->idx_get(2));
-    Aspose::Words::ApiExamples::TestUtil::VerifyTextBox(Aspose::Words::Drawing::LayoutFlow::Horizontal, false, Aspose::Words::Drawing::TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, shapes->idx_get(2)->get_TextBox());
-    ASSERT_EQ(System::String::Empty, shapes->idx_get(2)->GetText().Trim());
+    TestUtil::VerifyShape(ShapeType::Rectangle, u"TextBox 100006", 100.0, 100.0, 0.0, 0.0, shapes->idx_get(2));
+    TestUtil::VerifyTextBox(LayoutFlow::Horizontal, false, TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, shapes->idx_get(2)->get_TextBox());
+    ASSERT_EQ(shapes->idx_get(2)->GetText().Trim(), System::String::Empty);
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, u"TextBox 100008", 100.0, 100.0, 0.0, 0.0, shapes->idx_get(3));
-    Aspose::Words::ApiExamples::TestUtil::VerifyTextBox(Aspose::Words::Drawing::LayoutFlow::Horizontal, false, Aspose::Words::Drawing::TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, shapes->idx_get(3)->get_TextBox());
-    ASSERT_EQ(u"Hello world!", shapes->idx_get(3)->GetText().Trim());
+    TestUtil::VerifyShape(ShapeType::TextBox, u"TextBox 100008", 100.0, 100.0, 0.0, 0.0, shapes->idx_get(3));
+    TestUtil::VerifyTextBox(LayoutFlow::Horizontal, false, TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, shapes->idx_get(3)->get_TextBox());
+    ASSERT_EQ(shapes->idx_get(3)->GetText().Trim(), u"Hello world!");
 }
 
 namespace gtest_test
@@ -3197,7 +3185,7 @@ void ExShape::VerticalAnchor(Aspose::Words::Drawing::TextBoxAnchor verticalAncho
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 200, 200);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::TextBox, static_cast<double>(200), static_cast<double>(200));
     
     // Set the "VerticalAnchor" property to "TextBoxAnchor.Top" to
     // align the text in this text box with the top side of the shape.
@@ -3211,17 +3199,17 @@ void ExShape::VerticalAnchor(Aspose::Words::Drawing::TextBoxAnchor verticalAncho
     builder->Write(u"Hello world!");
     
     // The vertical aligning of text inside text boxes is available from Microsoft Word 2007 onwards.
-    doc->get_CompatibilityOptions()->OptimizeFor(Aspose::Words::Settings::MsWordVersion::Word2007);
+    doc->get_CompatibilityOptions()->OptimizeFor(MsWordVersion::Word2007);
     doc->Save(get_ArtifactsDir() + u"Shape.VerticalAnchor.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.VerticalAnchor.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.VerticalAnchor.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType::TextBox, u"TextBox 100002", 200.0, 200.0, 0.0, 0.0, shape);
-    Aspose::Words::ApiExamples::TestUtil::VerifyTextBox(Aspose::Words::Drawing::LayoutFlow::Horizontal, false, Aspose::Words::Drawing::TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, shape->get_TextBox());
-    ASSERT_EQ(verticalAnchor, shape->get_TextBox()->get_VerticalAnchor());
-    ASSERT_EQ(u"Hello world!", shape->GetText().Trim());
+    TestUtil::VerifyShape(ShapeType::TextBox, u"TextBox 100002", 200.0, 200.0, 0.0, 0.0, shape);
+    TestUtil::VerifyTextBox(LayoutFlow::Horizontal, false, TextBoxWrapMode::Square, 3.6, 3.6, 7.2, 7.2, shape->get_TextBox());
+    ASSERT_EQ(shape->get_TextBox()->get_VerticalAnchor(), verticalAnchor);
+    ASSERT_EQ(shape->GetText().Trim(), u"Hello world!");
 }
 
 namespace gtest_test
@@ -3235,9 +3223,9 @@ struct ExShape_VerticalAnchor : public ExShape, public Aspose::Words::ApiExample
     {
         return
         {
-            std::make_tuple(Aspose::Words::Drawing::TextBoxAnchor::Top),
-            std::make_tuple(Aspose::Words::Drawing::TextBoxAnchor::Middle),
-            std::make_tuple(Aspose::Words::Drawing::TextBoxAnchor::Bottom),
+            std::make_tuple(TextBoxAnchor::Top),
+            std::make_tuple(TextBoxAnchor::Middle),
+            std::make_tuple(TextBoxAnchor::Bottom),
         };
     }
 };
@@ -3258,7 +3246,7 @@ void ExShape::InsertTextPaths()
     
     // Insert a WordArt object to display text in a shape that we can re-size and move by using the mouse in Microsoft Word.
     // Provide a "ShapeType" as an argument to set a shape for the WordArt.
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = AppendWordArt(doc, u"Hello World! This text is bold, and italic.", u"Arial", 480, 24, System::Drawing::Color::get_White(), System::Drawing::Color::get_Black(), Aspose::Words::Drawing::ShapeType::TextPlainText);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = AppendWordArt(doc, u"Hello World! This text is bold, and italic.", u"Arial", 480, 24, System::Drawing::Color::get_White(), System::Drawing::Color::get_Black(), ShapeType::TextPlainText);
     
     // Apply the "Bold" and "Italic" formatting settings to the text using the respective properties.
     shape->get_TextPath()->set_Bold(true);
@@ -3273,48 +3261,48 @@ void ExShape::InsertTextPaths()
     ASSERT_FALSE(shape->get_TextPath()->get_Trim());
     ASSERT_FALSE(shape->get_TextPath()->get_SmallCaps());
     
-    ASPOSE_ASSERT_EQ(36.0, shape->get_TextPath()->get_Size());
-    ASSERT_EQ(u"Hello World! This text is bold, and italic.", shape->get_TextPath()->get_Text());
-    ASSERT_EQ(Aspose::Words::Drawing::ShapeType::TextPlainText, shape->get_ShapeType());
+    ASPOSE_ASSERT_EQ(shape->get_TextPath()->get_Size(), 36.0);
+    ASSERT_EQ(shape->get_TextPath()->get_Text(), (u"Hello World! This text is bold, and italic."));
+    ASSERT_EQ(shape->get_ShapeType(), ShapeType::TextPlainText);
     
     // Use the "On" property to show/hide the text.
-    shape = AppendWordArt(doc, u"On set to \"true\"", u"Calibri", 150, 24, System::Drawing::Color::get_Yellow(), System::Drawing::Color::get_Red(), Aspose::Words::Drawing::ShapeType::TextPlainText);
+    shape = AppendWordArt(doc, u"On set to \"true\"", u"Calibri", 150, 24, System::Drawing::Color::get_Yellow(), System::Drawing::Color::get_Red(), ShapeType::TextPlainText);
     shape->get_TextPath()->set_On(true);
     
-    shape = AppendWordArt(doc, u"On set to \"false\"", u"Calibri", 150, 24, System::Drawing::Color::get_Yellow(), System::Drawing::Color::get_Purple(), Aspose::Words::Drawing::ShapeType::TextPlainText);
+    shape = AppendWordArt(doc, u"On set to \"false\"", u"Calibri", 150, 24, System::Drawing::Color::get_Yellow(), System::Drawing::Color::get_Purple(), ShapeType::TextPlainText);
     shape->get_TextPath()->set_On(false);
     
     // Use the "Kerning" property to enable/disable kerning spacing between certain characters.
-    shape = AppendWordArt(doc, u"Kerning: VAV", u"Times New Roman", 90, 24, System::Drawing::Color::get_Orange(), System::Drawing::Color::get_Red(), Aspose::Words::Drawing::ShapeType::TextPlainText);
+    shape = AppendWordArt(doc, u"Kerning: VAV", u"Times New Roman", 90, 24, System::Drawing::Color::get_Orange(), System::Drawing::Color::get_Red(), ShapeType::TextPlainText);
     shape->get_TextPath()->set_Kerning(true);
     
-    shape = AppendWordArt(doc, u"No kerning: VAV", u"Times New Roman", 100, 24, System::Drawing::Color::get_Orange(), System::Drawing::Color::get_Red(), Aspose::Words::Drawing::ShapeType::TextPlainText);
+    shape = AppendWordArt(doc, u"No kerning: VAV", u"Times New Roman", 100, 24, System::Drawing::Color::get_Orange(), System::Drawing::Color::get_Red(), ShapeType::TextPlainText);
     shape->get_TextPath()->set_Kerning(false);
     
     // Use the "Spacing" property to set the custom spacing between characters on a scale from 0.0 (none) to 1.0 (default).
-    shape = AppendWordArt(doc, u"Spacing set to 0.1", u"Calibri", 120, 24, System::Drawing::Color::get_BlueViolet(), System::Drawing::Color::get_Blue(), Aspose::Words::Drawing::ShapeType::TextCascadeDown);
+    shape = AppendWordArt(doc, u"Spacing set to 0.1", u"Calibri", 120, 24, System::Drawing::Color::get_BlueViolet(), System::Drawing::Color::get_Blue(), ShapeType::TextCascadeDown);
     shape->get_TextPath()->set_Spacing(0.1);
     
     // Set the "RotateLetters" property to "true" to rotate each character 90 degrees counterclockwise.
-    shape = AppendWordArt(doc, u"RotateLetters", u"Calibri", 200, 36, System::Drawing::Color::get_GreenYellow(), System::Drawing::Color::get_Green(), Aspose::Words::Drawing::ShapeType::TextWave);
+    shape = AppendWordArt(doc, u"RotateLetters", u"Calibri", 200, 36, System::Drawing::Color::get_GreenYellow(), System::Drawing::Color::get_Green(), ShapeType::TextWave);
     shape->get_TextPath()->set_RotateLetters(true);
     
     // Set the "SameLetterHeights" property to "true" to get the x-height of each character to equal the cap height.
-    shape = AppendWordArt(doc, u"Same character height for lower and UPPER case", u"Calibri", 300, 24, System::Drawing::Color::get_DeepSkyBlue(), System::Drawing::Color::get_DodgerBlue(), Aspose::Words::Drawing::ShapeType::TextSlantUp);
+    shape = AppendWordArt(doc, u"Same character height for lower and UPPER case", u"Calibri", 300, 24, System::Drawing::Color::get_DeepSkyBlue(), System::Drawing::Color::get_DodgerBlue(), ShapeType::TextSlantUp);
     shape->get_TextPath()->set_SameLetterHeights(true);
     
     // By default, the text's size will always scale to fit the containing shape's size, overriding the text size setting.
-    shape = AppendWordArt(doc, u"FitShape on", u"Calibri", 160, 24, System::Drawing::Color::get_LightBlue(), System::Drawing::Color::get_Blue(), Aspose::Words::Drawing::ShapeType::TextPlainText);
+    shape = AppendWordArt(doc, u"FitShape on", u"Calibri", 160, 24, System::Drawing::Color::get_LightBlue(), System::Drawing::Color::get_Blue(), ShapeType::TextPlainText);
     ASSERT_TRUE(shape->get_TextPath()->get_FitShape());
     shape->get_TextPath()->set_Size(24.0);
     
     // If we set the "FitShape: property to "false", the text will keep the size
     // which the "Size" property specifies regardless of the size of the shape.
     // Use the "TextPathAlignment" property also to align the text to a side of the shape.
-    shape = AppendWordArt(doc, u"FitShape off", u"Calibri", 160, 24, System::Drawing::Color::get_LightBlue(), System::Drawing::Color::get_Blue(), Aspose::Words::Drawing::ShapeType::TextPlainText);
+    shape = AppendWordArt(doc, u"FitShape off", u"Calibri", 160, 24, System::Drawing::Color::get_LightBlue(), System::Drawing::Color::get_Blue(), ShapeType::TextPlainText);
     shape->get_TextPath()->set_FitShape(false);
     shape->get_TextPath()->set_Size(24.0);
-    shape->get_TextPath()->set_TextPathAlignment(Aspose::Words::Drawing::TextPathAlignment::Right);
+    shape->get_TextPath()->set_TextPathAlignment(TextPathAlignment::Right);
     
     doc->Save(get_ArtifactsDir() + u"Shape.InsertTextPaths.docx");
     TestInsertTextPaths(get_ArtifactsDir() + u"Shape.InsertTextPaths.docx");
@@ -3342,8 +3330,8 @@ void ExShape::ShapeRevision()
     ASSERT_FALSE(doc->get_TrackRevisions());
     
     // Insert an inline shape without tracking revisions, which will make this shape not a revision of any kind.
-    auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Cube);
-    shape->set_WrapType(Aspose::Words::Drawing::WrapType::Inline);
+    auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Cube);
+    shape->set_WrapType(WrapType::Inline);
     shape->set_Width(100.0);
     shape->set_Height(100.0);
     doc->get_FirstSection()->get_Body()->get_FirstParagraph()->AppendChild<System::SharedPtr<Aspose::Words::Drawing::Shape>>(shape);
@@ -3351,28 +3339,28 @@ void ExShape::ShapeRevision()
     // Start tracking revisions and then insert another shape, which will be a revision.
     doc->StartTrackRevisions(u"John Doe");
     
-    shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Sun);
-    shape->set_WrapType(Aspose::Words::Drawing::WrapType::Inline);
+    shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Sun);
+    shape->set_WrapType(WrapType::Inline);
     shape->set_Width(100.0);
     shape->set_Height(100.0);
     doc->get_FirstSection()->get_Body()->get_FirstParagraph()->AppendChild<System::SharedPtr<Aspose::Words::Drawing::Shape>>(shape);
     
-    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToArray();
+    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToArray();
     
-    ASSERT_EQ(2, shapes->get_Length());
+    ASSERT_EQ(shapes->get_Length(), 2);
     
     shapes[0]->Remove();
     
     // Since we removed that shape while we were tracking changes,
     // the shape persists in the document and counts as a delete revision.
     // Accepting this revision will remove the shape permanently, and rejecting it will keep it in the document.
-    ASSERT_EQ(Aspose::Words::Drawing::ShapeType::Cube, shapes[0]->get_ShapeType());
+    ASSERT_EQ(shapes[0]->get_ShapeType(), ShapeType::Cube);
     ASSERT_TRUE(shapes[0]->get_IsDeleteRevision());
     
     // And we inserted another shape while tracking changes, so that shape will count as an insert revision.
     // Accepting this revision will assimilate this shape into the document as a non-revision,
     // and rejecting the revision will remove this shape permanently.
-    ASSERT_EQ(Aspose::Words::Drawing::ShapeType::Sun, shapes[1]->get_ShapeType());
+    ASSERT_EQ(shapes[1]->get_ShapeType(), ShapeType::Sun);
     ASSERT_TRUE(shapes[1]->get_IsInsertRevision());
     //ExEnd
 }
@@ -3396,13 +3384,13 @@ void ExShape::MoveRevisions()
     // A move revision is when we move an element in the document body by cut-and-pasting it in Microsoft Word while
     // tracking changes. If we involve an inline shape in such a text movement, that shape will also be a revision.
     // Copying-and-pasting or moving floating shapes do not create move revisions.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Revision shape.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Revision shape.docx"));
     
     // Move revisions consist of pairs of "Move from", and "Move to" revisions. We moved in this document in one shape,
     // but until we accept or reject the move revision, there will be two instances of that shape.
-    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToArray();
+    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToArray();
     
-    ASSERT_EQ(2, shapes->get_Length());
+    ASSERT_EQ(shapes->get_Length(), 2);
     
     // This is the "Move to" revision, which is the shape at its arrival destination.
     // If we accept the revision, this "Move to" revision shape will disappear,
@@ -3434,24 +3422,24 @@ void ExShape::AdjustWithEffects()
     //ExFor:ShapeBase.AdjustWithEffects(RectangleF)
     //ExFor:ShapeBase.BoundsWithEffects
     //ExSummary:Shows how to check how a shape's bounds are affected by shape effects.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Shape shadow effect.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Shape shadow effect.docx"));
     
-    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToArray();
+    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToArray();
     
-    ASSERT_EQ(2, shapes->get_Length());
+    ASSERT_EQ(shapes->get_Length(), 2);
     
     // The two shapes are identical in terms of dimensions and shape type.
-    ASPOSE_ASSERT_EQ(shapes[0]->get_Width(), shapes[1]->get_Width());
-    ASPOSE_ASSERT_EQ(shapes[0]->get_Height(), shapes[1]->get_Height());
-    ASSERT_EQ(shapes[0]->get_ShapeType(), shapes[1]->get_ShapeType());
+    ASPOSE_ASSERT_EQ(shapes[1]->get_Width(), shapes[0]->get_Width());
+    ASPOSE_ASSERT_EQ(shapes[1]->get_Height(), shapes[0]->get_Height());
+    ASSERT_EQ(shapes[1]->get_ShapeType(), shapes[0]->get_ShapeType());
     
     // The first shape has no effects, and the second one has a shadow and thick outline.
     // These effects make the size of the second shape's silhouette bigger than that of the first.
     // Even though the rectangle's size shows up when we click on these shapes in Microsoft Word,
     // the visible outer bounds of the second shape are affected by the shadow and outline and thus are bigger.
     // We can use the "AdjustWithEffects" method to see the true size of the shape.
-    ASPOSE_ASSERT_EQ(0.0, shapes[0]->get_StrokeWeight());
-    ASPOSE_ASSERT_EQ(20.0, shapes[1]->get_StrokeWeight());
+    ASPOSE_ASSERT_EQ(shapes[0]->get_StrokeWeight(), 0.0);
+    ASPOSE_ASSERT_EQ(shapes[1]->get_StrokeWeight(), 20.0);
     ASSERT_FALSE(shapes[0]->get_ShadowEnabled());
     ASSERT_TRUE(shapes[1]->get_ShadowEnabled());
     
@@ -3459,40 +3447,40 @@ void ExShape::AdjustWithEffects()
     
     // Create a RectangleF object, representing a rectangle,
     // which we could potentially use as the coordinates and bounds for a shape.
-    System::Drawing::RectangleF rectangleF(200.0f, 200.0f, 1000.0f, 1000.0f);
+    System::Drawing::RectangleF rectangleF(static_cast<float>(200.0f), static_cast<float>(200.0f), static_cast<float>(1000.0f), static_cast<float>(1000.0f));
     
     // Run this method to get the size of the rectangle adjusted for all our shape effects.
     System::Drawing::RectangleF rectangleFOut = shape->AdjustWithEffects(rectangleF);
     
     // Since the shape has no border-changing effects, its boundary dimensions are unaffected.
-    ASPOSE_ASSERT_EQ(200, rectangleFOut.get_X());
-    ASPOSE_ASSERT_EQ(200, rectangleFOut.get_Y());
-    ASPOSE_ASSERT_EQ(1000, rectangleFOut.get_Width());
-    ASPOSE_ASSERT_EQ(1000, rectangleFOut.get_Height());
+    ASPOSE_ASSERT_EQ(rectangleFOut.get_X(), 200);
+    ASPOSE_ASSERT_EQ(rectangleFOut.get_Y(), 200);
+    ASPOSE_ASSERT_EQ(rectangleFOut.get_Width(), 1000);
+    ASPOSE_ASSERT_EQ(rectangleFOut.get_Height(), 1000);
     
     // Verify the final extent of the first shape, in points.
-    ASPOSE_ASSERT_EQ(0, shape->get_BoundsWithEffects().get_X());
-    ASPOSE_ASSERT_EQ(0, shape->get_BoundsWithEffects().get_Y());
-    ASPOSE_ASSERT_EQ(147, shape->get_BoundsWithEffects().get_Width());
-    ASPOSE_ASSERT_EQ(147, shape->get_BoundsWithEffects().get_Height());
+    ASPOSE_ASSERT_EQ(shape->get_BoundsWithEffects().get_X(), 0);
+    ASPOSE_ASSERT_EQ(shape->get_BoundsWithEffects().get_Y(), 0);
+    ASPOSE_ASSERT_EQ(shape->get_BoundsWithEffects().get_Width(), 147);
+    ASPOSE_ASSERT_EQ(shape->get_BoundsWithEffects().get_Height(), 147);
     
     shape = shapes[1];
-    rectangleF = System::Drawing::RectangleF(200.0f, 200.0f, 1000.0f, 1000.0f);
+    rectangleF = System::Drawing::RectangleF(static_cast<float>(200.0f), static_cast<float>(200.0f), static_cast<float>(1000.0f), static_cast<float>(1000.0f));
     rectangleFOut = shape->AdjustWithEffects(rectangleF);
     
     // The shape effects have moved the apparent top left corner of the shape slightly.
-    ASPOSE_ASSERT_EQ(171.5, rectangleFOut.get_X());
-    ASPOSE_ASSERT_EQ(167, rectangleFOut.get_Y());
+    ASPOSE_ASSERT_EQ(rectangleFOut.get_X(), 171.5);
+    ASPOSE_ASSERT_EQ(rectangleFOut.get_Y(), 167);
     
     // The effects have also affected the visible dimensions of the shape.
-    ASPOSE_ASSERT_EQ(1045, rectangleFOut.get_Width());
-    ASPOSE_ASSERT_EQ(1133.5, rectangleFOut.get_Height());
+    ASPOSE_ASSERT_EQ(rectangleFOut.get_Width(), 1045);
+    ASPOSE_ASSERT_EQ(rectangleFOut.get_Height(), 1133.5);
     
     // The effects have also affected the visible bounds of the shape.
-    ASPOSE_ASSERT_EQ(-28.5, shape->get_BoundsWithEffects().get_X());
-    ASPOSE_ASSERT_EQ(-33, shape->get_BoundsWithEffects().get_Y());
-    ASPOSE_ASSERT_EQ(192, shape->get_BoundsWithEffects().get_Width());
-    ASPOSE_ASSERT_EQ(280.5, shape->get_BoundsWithEffects().get_Height());
+    ASPOSE_ASSERT_EQ(shape->get_BoundsWithEffects().get_X(), -28.5);
+    ASPOSE_ASSERT_EQ(shape->get_BoundsWithEffects().get_Y(), -33);
+    ASPOSE_ASSERT_EQ(shape->get_BoundsWithEffects().get_Width(), 192);
+    ASPOSE_ASSERT_EQ(shape->get_BoundsWithEffects().get_Height(), 280.5);
     //ExEnd
 }
 
@@ -3512,19 +3500,19 @@ void ExShape::RenderAllShapes()
     //ExFor:ShapeBase.GetShapeRenderer
     //ExFor:NodeRendererBase.Save(Stream, ImageSaveOptions)
     //ExSummary:Shows how to use a shape renderer to export shapes to files in the local file system.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Various shapes.docx");
-    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToArray();
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Various shapes.docx"));
+    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToArray();
     
-    ASSERT_EQ(7, shapes->get_Length());
+    ASSERT_EQ(shapes->get_Length(), 7);
     
     // There are 7 shapes in the document, including one group shape with 2 child shapes.
     // We will render every shape to an image file in the local file system
     // while ignoring the group shapes since they have no appearance.
     // This will produce 6 image files.
-    for (auto&& shape : System::IterateOver(doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()))
+    for (auto&& shape : System::IterateOver(doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()))
     {
         System::SharedPtr<Aspose::Words::Rendering::ShapeRenderer> renderer = shape->GetShapeRenderer();
-        auto options = System::MakeObject<Aspose::Words::Saving::ImageSaveOptions>(Aspose::Words::SaveFormat::Png);
+        auto options = System::MakeObject<Aspose::Words::Saving::ImageSaveOptions>(SaveFormat::Png);
         renderer->Save(get_ArtifactsDir() + System::String::Format(u"Shape.RenderAllShapes.{0}.png", shape->get_Name()), options);
     }
     //ExEnd
@@ -3545,16 +3533,15 @@ void ExShape::DocumentHasSmartArtObject()
     //ExStart
     //ExFor:Shape.HasSmartArt
     //ExSummary:Shows how to count the number of shapes in a document with SmartArt objects.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"SmartArt.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"SmartArt.docx"));
     
-    int32_t numberOfSmartArtShapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_Cast<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> shape)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> shape) -> bool
+    int32_t numberOfSmartArtShapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_Cast<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_Count(static_cast<System::Func<System::SharedPtr<Aspose::Words::Drawing::Shape>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Drawing::Shape> shape)>>([](System::SharedPtr<Aspose::Words::Drawing::Shape> shape) -> bool
     {
         return shape->get_HasSmartArt();
     })));
     
-    ASSERT_EQ(2, numberOfSmartArtShapes);
+    ASSERT_EQ(numberOfSmartArtShapes, 2);
     //ExEnd
-    
 }
 
 namespace gtest_test
@@ -3583,44 +3570,44 @@ void ExShape::OfficeMathRenderer()
     //ExFor:OfficeMathRenderer
     //ExFor:OfficeMathRenderer.#ctor(OfficeMath)
     //ExSummary:Shows how to measure and scale shapes.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Office math.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Office math.docx"));
     
-    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(Aspose::Words::NodeType::OfficeMath, 0, true));
+    auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 0, true));
     auto renderer = System::MakeObject<Aspose::Words::Rendering::OfficeMathRenderer>(officeMath);
     
     // Verify the size of the image that the OfficeMath object will create when we render it.
-    ASSERT_NEAR(122.0f, renderer->get_SizeInPoints().get_Width(), 0.25f);
-    ASSERT_NEAR(13.0f, renderer->get_SizeInPoints().get_Height(), 0.15f);
+    ASSERT_NEAR(renderer->get_SizeInPoints().get_Width(), 122.0f, 0.25f);
+    ASSERT_NEAR(renderer->get_SizeInPoints().get_Height(), 13.0f, 0.15f);
     
-    ASSERT_NEAR(122.0f, renderer->get_BoundsInPoints().get_Width(), 0.25f);
-    ASSERT_NEAR(13.0f, renderer->get_BoundsInPoints().get_Height(), 0.15f);
+    ASSERT_NEAR(renderer->get_BoundsInPoints().get_Width(), 122.0f, 0.25f);
+    ASSERT_NEAR(renderer->get_BoundsInPoints().get_Height(), 13.0f, 0.15f);
     
     // Shapes with transparent parts may contain different values in the "OpaqueBoundsInPoints" properties.
-    ASSERT_NEAR(119.5f, renderer->get_OpaqueBoundsInPoints().get_Width(), 0.25f);
-    ASSERT_NEAR(14.2f, renderer->get_OpaqueBoundsInPoints().get_Height(), 0.1f);
+    ASSERT_NEAR(renderer->get_OpaqueBoundsInPoints().get_Width(), 119.5f, 0.25f);
+    ASSERT_NEAR(renderer->get_OpaqueBoundsInPoints().get_Height(), 14.2f, 0.1f);
     
     // Get the shape size in pixels, with linear scaling to a specific DPI.
     System::Drawing::Rectangle bounds = renderer->GetBoundsInPixels(1.0f, 96.0f);
     System::String dpi96 = u"DPI 96";
-    ASSERT_EQ(163, bounds.get_Width()) << (dpi96);
-    ASSERT_EQ(18, bounds.get_Height()) << (dpi96);
+    ASSERT_EQ(bounds.get_Width(), 163) << (dpi96);
+    ASSERT_EQ(bounds.get_Height(), 18) << (dpi96);
     
     // Get the shape size in pixels, but with a different DPI for the horizontal and vertical dimensions.
     bounds = renderer->GetBoundsInPixels(1.0f, 96.0f, 150.0f);
     System::String dpi96150 = u"DPI 96 150";
-    ASSERT_EQ(163, bounds.get_Width()) << (dpi96150);
-    ASSERT_EQ(27, bounds.get_Height()) << (dpi96150);
+    ASSERT_EQ(bounds.get_Width(), 163) << (dpi96150);
+    ASSERT_EQ(bounds.get_Height(), 27) << (dpi96150);
     
     // The opaque bounds may vary here also.
     bounds = renderer->GetOpaqueBoundsInPixels(1.0f, 96.0f);
     System::String dpi96Opaque = u"DPI 96 Opaque";
-    ASSERT_EQ(160, bounds.get_Width()) << (dpi96Opaque);
-    ASSERT_EQ(19, bounds.get_Height()) << (dpi96Opaque);
+    ASSERT_EQ(bounds.get_Width(), 160) << (dpi96Opaque);
+    ASSERT_EQ(bounds.get_Height(), 19) << (dpi96Opaque);
     
     bounds = renderer->GetOpaqueBoundsInPixels(1.0f, 96.0f, 150.0f);
     System::String dpi96150Opaque = u"DPI 96 150 Opaque";
-    ASSERT_EQ(160, bounds.get_Width()) << (dpi96150Opaque);
-    ASSERT_EQ(29, bounds.get_Height()) << (dpi96150Opaque);
+    ASSERT_EQ(bounds.get_Width(), 160) << (dpi96150Opaque);
+    ASSERT_EQ(bounds.get_Height(), 29) << (dpi96150Opaque);
     //ExEnd
 }
 
@@ -3644,27 +3631,26 @@ void ExShape::ShapeTypes()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    builder->InsertShape(Aspose::Words::Drawing::ShapeType::Heptagon, Aspose::Words::Drawing::RelativeHorizontalPosition::Page, 0, Aspose::Words::Drawing::RelativeVerticalPosition::Page, 0, 0, 0, Aspose::Words::Drawing::WrapType::None);
+    builder->InsertShape(ShapeType::Heptagon, RelativeHorizontalPosition::Page, static_cast<double>(0), RelativeVerticalPosition::Page, static_cast<double>(0), static_cast<double>(0), static_cast<double>(0), WrapType::None);
     
-    builder->InsertShape(Aspose::Words::Drawing::ShapeType::Cloud, Aspose::Words::Drawing::RelativeHorizontalPosition::RightMargin, 0, Aspose::Words::Drawing::RelativeVerticalPosition::Page, 0, 0, 0, Aspose::Words::Drawing::WrapType::None);
+    builder->InsertShape(ShapeType::Cloud, RelativeHorizontalPosition::RightMargin, static_cast<double>(0), RelativeVerticalPosition::Page, static_cast<double>(0), static_cast<double>(0), static_cast<double>(0), WrapType::None);
     
-    builder->InsertShape(Aspose::Words::Drawing::ShapeType::MathPlus, Aspose::Words::Drawing::RelativeHorizontalPosition::RightMargin, 0, Aspose::Words::Drawing::RelativeVerticalPosition::Page, 0, 0, 0, Aspose::Words::Drawing::WrapType::None);
+    builder->InsertShape(ShapeType::MathPlus, RelativeHorizontalPosition::RightMargin, static_cast<double>(0), RelativeVerticalPosition::Page, static_cast<double>(0), static_cast<double>(0), static_cast<double>(0), WrapType::None);
     
     // To correct identify shape types you need to work with shapes as DML.
-    auto saveOptions = System::MakeObject<Aspose::Words::Saving::OoxmlSaveOptions>(Aspose::Words::SaveFormat::Docx);
+    auto saveOptions = System::MakeObject<Aspose::Words::Saving::OoxmlSaveOptions>(SaveFormat::Docx);
     // "Strict" or "Transitional" compliance allows to save shape as DML.
-    saveOptions->set_Compliance(Aspose::Words::Saving::OoxmlCompliance::Iso29500_2008_Transitional);
+    saveOptions->set_Compliance(OoxmlCompliance::Iso29500_2008_Transitional);
     
     doc->Save(get_ArtifactsDir() + u"Shape.ShapeTypes.docx", saveOptions);
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.ShapeTypes.docx");
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.ShapeTypes.docx"));
     
-    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape> >()->LINQ_ToArray();
+    System::ArrayPtr<System::SharedPtr<Aspose::Words::Drawing::Shape>> shapes = doc->GetChildNodes(NodeType::Shape, true)->LINQ_OfType<System::SharedPtr<Aspose::Words::Drawing::Shape>>()->LINQ_ToArray();
     
     for (System::SharedPtr<Aspose::Words::Drawing::Shape> shape : shapes)
     {
         std::cout << System::EnumGetName(shape->get_ShapeType()) << std::endl;
     }
-    
     //ExEnd
 }
 
@@ -3683,9 +3669,9 @@ void ExShape::IsDecorative()
     //ExStart
     //ExFor:ShapeBase.IsDecorative
     //ExSummary:Shows how to set that the shape is decorative.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Decorative shapes.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Decorative shapes.docx"));
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->idx_get(0));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChildNodes(NodeType::Shape, true)->idx_get(0));
     ASSERT_TRUE(shape->get_IsDecorative());
     
     // If "AlternativeText" is not empty, the shape cannot be decorative.
@@ -3697,7 +3683,7 @@ void ExShape::IsDecorative()
     
     builder->MoveToDocumentEnd();
     // Create a new shape as decorative.
-    shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 100, 100);
+    shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(100), static_cast<double>(100));
     shape->set_IsDecorative(true);
     
     doc->Save(get_ArtifactsDir() + u"Shape.IsDecorative.docx");
@@ -3725,7 +3711,7 @@ void ExShape::FillImage()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // There are several ways of setting image.
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 80, 80);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(80), static_cast<double>(80));
     // 1 -  Using a local system filename:
     shape->get_Fill()->SetImage(get_ImageDir() + u"Logo.jpg");
     doc->Save(get_ArtifactsDir() + u"Shape.FillImage.FileName.docx");
@@ -3760,15 +3746,15 @@ void ExShape::ShadowFormat()
     //ExFor:ShadowFormat.Clear()
     //ExFor:ShadowType
     //ExSummary:Shows how to work with a shadow formatting for the shape.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Shape stroke pattern border.docx");
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->idx_get(0));
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Shape stroke pattern border.docx"));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChildNodes(NodeType::Shape, true)->idx_get(0));
     
-    if (shape->get_ShadowFormat()->get_Visible() && shape->get_ShadowFormat()->get_Type() == Aspose::Words::Drawing::ShadowType::Shadow2)
+    if (shape->get_ShadowFormat()->get_Visible() && shape->get_ShadowFormat()->get_Type() == ShadowType::Shadow2)
     {
-        shape->get_ShadowFormat()->set_Type(Aspose::Words::Drawing::ShadowType::Shadow7);
+        shape->get_ShadowFormat()->set_Type(ShadowType::Shadow7);
     }
     
-    if (shape->get_ShadowFormat()->get_Type() == Aspose::Words::Drawing::ShadowType::ShadowMixed)
+    if (shape->get_ShadowFormat()->get_Type() == ShadowType::ShadowMixed)
     {
         shape->get_ShadowFormat()->Clear();
     }
@@ -3793,16 +3779,16 @@ void ExShape::NoTextRotation()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Ellipse, 20, 20);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Ellipse, static_cast<double>(20), static_cast<double>(20));
     shape->get_TextBox()->set_NoTextRotation(true);
     
     doc->Save(get_ArtifactsDir() + u"Shape.NoTextRotation.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.NoTextRotation.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->idx_get(0));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.NoTextRotation.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChildNodes(NodeType::Shape, true)->idx_get(0));
     
-    ASPOSE_ASSERT_EQ(true, shape->get_TextBox()->get_NoTextRotation());
+    ASPOSE_ASSERT_EQ(shape->get_TextBox()->get_NoTextRotation(), true);
 }
 
 namespace gtest_test
@@ -3831,44 +3817,44 @@ void ExShape::RelativeSizeAndPosition()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // Adding a simple shape with absolute size and position.
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 100, 40);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(100), static_cast<double>(40));
     // Set WrapType to WrapType.None since Inline shapes are automatically converted to absolute units.
-    shape->set_WrapType(Aspose::Words::Drawing::WrapType::None);
+    shape->set_WrapType(WrapType::None);
     
     // Checking and setting the relative horizontal size.
-    if (shape->get_RelativeHorizontalSize() == Aspose::Words::Drawing::RelativeHorizontalSize::Default)
+    if (shape->get_RelativeHorizontalSize() == RelativeHorizontalSize::Default)
     {
         // Setting the horizontal size binding to Margin.
-        shape->set_RelativeHorizontalSize(Aspose::Words::Drawing::RelativeHorizontalSize::Margin);
+        shape->set_RelativeHorizontalSize(RelativeHorizontalSize::Margin);
         // Setting the width to 50% of Margin width.
-        shape->set_WidthRelative(50.0f);
+        shape->set_WidthRelative(50);
     }
     
     // Checking and setting the relative vertical size.
-    if (shape->get_RelativeVerticalSize() == Aspose::Words::Drawing::RelativeVerticalSize::Default)
+    if (shape->get_RelativeVerticalSize() == RelativeVerticalSize::Default)
     {
         // Setting the vertical size binding to Margin.
-        shape->set_RelativeVerticalSize(Aspose::Words::Drawing::RelativeVerticalSize::Margin);
+        shape->set_RelativeVerticalSize(RelativeVerticalSize::Margin);
         // Setting the heigh to 30% of Margin height.
-        shape->set_HeightRelative(30.0f);
+        shape->set_HeightRelative(30);
     }
     
     // Checking and setting the relative vertical position.
-    if (shape->get_RelativeVerticalPosition() == Aspose::Words::Drawing::RelativeVerticalPosition::Paragraph)
+    if (shape->get_RelativeVerticalPosition() == RelativeVerticalPosition::Paragraph)
     {
         // etting the position binding to TopMargin.
-        shape->set_RelativeVerticalPosition(Aspose::Words::Drawing::RelativeVerticalPosition::TopMargin);
+        shape->set_RelativeVerticalPosition(RelativeVerticalPosition::TopMargin);
         // Setting relative Top to 30% of TopMargin position.
-        shape->set_TopRelative(30.0f);
+        shape->set_TopRelative(30);
     }
     
     // Checking and setting the relative horizontal position.
-    if (shape->get_RelativeHorizontalPosition() == Aspose::Words::Drawing::RelativeHorizontalPosition::Default)
+    if (shape->get_RelativeHorizontalPosition() == RelativeHorizontalPosition::Default)
     {
         // Setting the position binding to RightMargin.
-        shape->set_RelativeHorizontalPosition(Aspose::Words::Drawing::RelativeHorizontalPosition::RightMargin);
+        shape->set_RelativeHorizontalPosition(RelativeHorizontalPosition::RightMargin);
         // The position relative value can be negative.
-        shape->set_LeftRelative(-260.0f);
+        shape->set_LeftRelative(-260);
     }
     
     doc->Save(get_ArtifactsDir() + u"Shape.RelativeSizeAndPosition.docx");
@@ -3895,20 +3881,20 @@ void ExShape::FillBaseColor()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>();
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 100, 40);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(100), static_cast<double>(40));
     shape->get_Fill()->set_ForeColor(System::Drawing::Color::get_Red());
     shape->get_Fill()->set_ForeTintAndShade(0.5);
     shape->get_Stroke()->get_Fill()->set_ForeColor(System::Drawing::Color::get_Green());
     shape->get_Stroke()->get_Fill()->set_Transparency(0.5);
     
-    ASSERT_EQ(System::Drawing::Color::FromArgb(255, 255, 188, 188).ToArgb(), shape->get_Fill()->get_ForeColor().ToArgb());
-    ASSERT_EQ(System::Drawing::Color::get_Red().ToArgb(), shape->get_Fill()->get_BaseForeColor().ToArgb());
+    ASSERT_EQ(shape->get_Fill()->get_ForeColor().ToArgb(), System::Drawing::Color::FromArgb(255, 255, 188, 188).ToArgb());
+    ASSERT_EQ(shape->get_Fill()->get_BaseForeColor().ToArgb(), System::Drawing::Color::get_Red().ToArgb());
     
-    ASSERT_EQ(System::Drawing::Color::FromArgb(128, 0, 128, 0).ToArgb(), shape->get_Stroke()->get_ForeColor().ToArgb());
-    ASSERT_EQ(System::Drawing::Color::get_Green().ToArgb(), shape->get_Stroke()->get_BaseForeColor().ToArgb());
+    ASSERT_EQ(shape->get_Stroke()->get_ForeColor().ToArgb(), System::Drawing::Color::FromArgb(128, 0, 128, 0).ToArgb());
+    ASSERT_EQ(shape->get_Stroke()->get_BaseForeColor().ToArgb(), System::Drawing::Color::get_Green().ToArgb());
     
-    ASSERT_EQ(System::Drawing::Color::get_Green().ToArgb(), shape->get_Stroke()->get_Fill()->get_ForeColor().ToArgb());
-    ASSERT_EQ(System::Drawing::Color::get_Green().ToArgb(), shape->get_Stroke()->get_Fill()->get_BaseForeColor().ToArgb());
+    ASSERT_EQ(shape->get_Stroke()->get_Fill()->get_ForeColor().ToArgb(), System::Drawing::Color::get_Green().ToArgb());
+    ASSERT_EQ(shape->get_Stroke()->get_Fill()->get_BaseForeColor().ToArgb(), System::Drawing::Color::get_Green().ToArgb());
     //ExEnd:FillBaseColor
 }
 
@@ -3932,7 +3918,7 @@ void ExShape::FitImageToShape()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // Insert an image shape and leave its orientation in its default state.
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 300, 450);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(300), static_cast<double>(450));
     shape->get_ImageData()->SetImage(get_ImageDir() + u"Barcode.png");
     shape->get_ImageData()->FitImageToShape();
     
@@ -3960,19 +3946,19 @@ void ExShape::StrokeForeThemeColors()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::TextBox, 100, 40);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::TextBox, static_cast<double>(100), static_cast<double>(40));
     System::SharedPtr<Aspose::Words::Drawing::Stroke> stroke = shape->get_Stroke();
-    stroke->set_ForeThemeColor(Aspose::Words::Themes::ThemeColor::Dark1);
+    stroke->set_ForeThemeColor(ThemeColor::Dark1);
     stroke->set_ForeTintAndShade(0.5);
     
     doc->Save(get_ArtifactsDir() + u"Shape.StrokeForeThemeColors.docx");
     //ExEnd:StrokeForeThemeColors
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.StrokeForeThemeColors.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.StrokeForeThemeColors.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASSERT_EQ(Aspose::Words::Themes::ThemeColor::Dark1, shape->get_Stroke()->get_ForeThemeColor());
-    ASPOSE_ASSERT_EQ(0.5, shape->get_Stroke()->get_ForeTintAndShade());
+    ASSERT_EQ(shape->get_Stroke()->get_ForeThemeColor(), ThemeColor::Dark1);
+    ASPOSE_ASSERT_EQ(shape->get_Stroke()->get_ForeTintAndShade(), 0.5);
 }
 
 namespace gtest_test
@@ -3992,22 +3978,22 @@ void ExShape::StrokeBackThemeColors()
     //ExFor:Stroke.BackThemeColor
     //ExFor:Stroke.BackTintAndShade
     //ExSummary:Shows how to set back theme color and tint and shade.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Stroke gradient outline.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Stroke gradient outline.docx"));
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     System::SharedPtr<Aspose::Words::Drawing::Stroke> stroke = shape->get_Stroke();
-    stroke->set_BackThemeColor(Aspose::Words::Themes::ThemeColor::Dark2);
+    stroke->set_BackThemeColor(ThemeColor::Dark2);
     stroke->set_BackTintAndShade(0.2);
     
     doc->Save(get_ArtifactsDir() + u"Shape.StrokeBackThemeColors.docx");
     //ExEnd:StrokeBackThemeColors
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.StrokeBackThemeColors.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.StrokeBackThemeColors.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASSERT_EQ(Aspose::Words::Themes::ThemeColor::Dark2, shape->get_Stroke()->get_BackThemeColor());
+    ASSERT_EQ(shape->get_Stroke()->get_BackThemeColor(), ThemeColor::Dark2);
     double precision = 1e-6;
-    ASSERT_NEAR(0.2, shape->get_Stroke()->get_BackTintAndShade(), precision);
+    ASSERT_NEAR(shape->get_Stroke()->get_BackTintAndShade(), 0.2, precision);
 }
 
 namespace gtest_test
@@ -4028,15 +4014,15 @@ void ExShape::TextBoxOleControl()
     //ExFor:TextBoxControl.Text
     //ExFor:TextBoxControl.Type
     //ExSummary:Shows how to change text of the TextBox OLE control.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Textbox control.docm");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Textbox control.docm"));
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     auto textBoxControl = System::ExplicitCast<Aspose::Words::Drawing::Ole::TextBoxControl>(shape->get_OleFormat()->get_OleControl());
-    ASSERT_EQ(u"Aspose.Words test", textBoxControl->get_Text());
+    ASSERT_EQ(textBoxControl->get_Text(), u"Aspose.Words test");
     
     textBoxControl->set_Text(u"Updated text");
-    ASSERT_EQ(u"Updated text", textBoxControl->get_Text());
-    ASSERT_EQ(Aspose::Words::Drawing::Ole::Forms2OleControlType::Textbox, textBoxControl->get_Type());
+    ASSERT_EQ(textBoxControl->get_Text(), u"Updated text");
+    ASSERT_EQ(textBoxControl->get_Type(), Forms2OleControlType::Textbox);
     //ExEnd:TextBoxOleControl
 }
 
@@ -4061,8 +4047,8 @@ void ExShape::Glow()
     //ExFor:GlowFormat.Transparency
     //ExFor:GlowFormat.Remove()
     //ExSummary:Shows how to interact with glow shape effect.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Various shapes.docx");
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Various shapes.docx"));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
     shape->get_Glow()->set_Color(System::Drawing::Color::get_Salmon());
     shape->get_Glow()->set_Radius(30);
@@ -4070,18 +4056,18 @@ void ExShape::Glow()
     
     doc->Save(get_ArtifactsDir() + u"Shape.Glow.docx");
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Glow.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Glow.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASSERT_EQ(System::Drawing::Color::FromArgb(217, 250, 128, 114).ToArgb(), shape->get_Glow()->get_Color().ToArgb());
-    ASPOSE_ASSERT_EQ(30, shape->get_Glow()->get_Radius());
-    ASSERT_NEAR(0.15, shape->get_Glow()->get_Transparency(), 0.01);
+    ASSERT_EQ(shape->get_Glow()->get_Color().ToArgb(), System::Drawing::Color::FromArgb(217, 250, 128, 114).ToArgb());
+    ASPOSE_ASSERT_EQ(shape->get_Glow()->get_Radius(), 30);
+    ASSERT_NEAR(shape->get_Glow()->get_Transparency(), 0.15, 0.01);
     
     shape->get_Glow()->Remove();
     
-    ASSERT_EQ(System::Drawing::Color::get_Black().ToArgb(), shape->get_Glow()->get_Color().ToArgb());
-    ASPOSE_ASSERT_EQ(0, shape->get_Glow()->get_Radius());
-    ASPOSE_ASSERT_EQ(0, shape->get_Glow()->get_Transparency());
+    ASSERT_EQ(shape->get_Glow()->get_Color().ToArgb(), System::Drawing::Color::get_Black().ToArgb());
+    ASPOSE_ASSERT_EQ(shape->get_Glow()->get_Radius(), 0);
+    ASPOSE_ASSERT_EQ(shape->get_Glow()->get_Transparency(), 0);
     //ExEnd:Glow
 }
 
@@ -4107,8 +4093,8 @@ void ExShape::Reflection()
     //ExFor:ReflectionFormat.Distance
     //ExFor:ReflectionFormat.Remove()
     //ExSummary:Shows how to interact with reflection shape effect.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Various shapes.docx");
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Various shapes.docx"));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
     shape->get_Reflection()->set_Transparency(0.37);
     shape->get_Reflection()->set_Size(0.48);
@@ -4117,22 +4103,22 @@ void ExShape::Reflection()
     
     doc->Save(get_ArtifactsDir() + u"Shape.Reflection.docx");
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Reflection.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Reflection.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
     System::SharedPtr<Aspose::Words::Drawing::ReflectionFormat> reflectionFormat = shape->get_Reflection();
     
-    ASSERT_NEAR(0.37, reflectionFormat->get_Transparency(), 0.01);
-    ASSERT_NEAR(0.48, reflectionFormat->get_Size(), 0.01);
-    ASSERT_NEAR(17.5, reflectionFormat->get_Blur(), 0.01);
-    ASSERT_NEAR(9.2, reflectionFormat->get_Distance(), 0.01);
+    ASSERT_NEAR(reflectionFormat->get_Transparency(), 0.37, 0.01);
+    ASSERT_NEAR(reflectionFormat->get_Size(), 0.48, 0.01);
+    ASSERT_NEAR(reflectionFormat->get_Blur(), 17.5, 0.01);
+    ASSERT_NEAR(reflectionFormat->get_Distance(), 9.2, 0.01);
     
     reflectionFormat->Remove();
     
-    ASPOSE_ASSERT_EQ(0, reflectionFormat->get_Transparency());
-    ASPOSE_ASSERT_EQ(0, reflectionFormat->get_Size());
-    ASPOSE_ASSERT_EQ(0, reflectionFormat->get_Blur());
-    ASPOSE_ASSERT_EQ(0, reflectionFormat->get_Distance());
+    ASPOSE_ASSERT_EQ(reflectionFormat->get_Transparency(), 0);
+    ASPOSE_ASSERT_EQ(reflectionFormat->get_Size(), 0);
+    ASPOSE_ASSERT_EQ(reflectionFormat->get_Blur(), 0);
+    ASPOSE_ASSERT_EQ(reflectionFormat->get_Distance(), 0);
     //ExEnd:Reflection
 }
 
@@ -4156,7 +4142,7 @@ void ExShape::SoftEdge()
     //ExFor:SoftEdgeFormat.Remove
     //ExSummary:Shows how to work with soft edge formatting.
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>();
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 200, 200);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(200), static_cast<double>(200));
     
     // Apply soft edge to the shape.
     shape->get_SoftEdge()->set_Radius(30);
@@ -4164,18 +4150,18 @@ void ExShape::SoftEdge()
     builder->get_Document()->Save(get_ArtifactsDir() + u"Shape.SoftEdge.docx");
     
     // Load document with rectangle shape with soft edge.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.SoftEdge.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.SoftEdge.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     System::SharedPtr<Aspose::Words::Drawing::SoftEdgeFormat> softEdgeFormat = shape->get_SoftEdge();
     
     // Check soft edge radius.
-    ASPOSE_ASSERT_EQ(30, softEdgeFormat->get_Radius());
+    ASPOSE_ASSERT_EQ(softEdgeFormat->get_Radius(), 30);
     
     // Remove soft edge from the shape.
     softEdgeFormat->Remove();
     
     // Check radius of the removed soft edge.
-    ASPOSE_ASSERT_EQ(0, softEdgeFormat->get_Radius());
+    ASPOSE_ASSERT_EQ(softEdgeFormat->get_Radius(), 0);
     //ExEnd:SoftEdge
 }
 
@@ -4201,30 +4187,30 @@ void ExShape::Adjustments()
     //ExFor:Adjustment.Name
     //ExFor:Adjustment.Value
     //ExSummary:Shows how to work with adjustment raw values.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Rounded rectangle shape.docx");
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Rounded rectangle shape.docx"));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
     System::SharedPtr<Aspose::Words::Drawing::AdjustmentCollection> adjustments = shape->get_Adjustments();
-    ASSERT_EQ(1, adjustments->get_Count());
+    ASSERT_EQ(adjustments->get_Count(), 1);
     
     System::SharedPtr<Aspose::Words::Drawing::Adjustment> adjustment = adjustments->idx_get(0);
-    ASSERT_EQ(u"adj", adjustment->get_Name());
-    ASSERT_EQ(16667, adjustment->get_Value());
+    ASSERT_EQ(adjustment->get_Name(), u"adj");
+    ASSERT_EQ(adjustment->get_Value(), 16667);
     
     adjustment->set_Value(30000);
     
     doc->Save(get_ArtifactsDir() + u"Shape.Adjustments.docx");
     //ExEnd:Adjustments
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.Adjustments.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.Adjustments.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
     adjustments = shape->get_Adjustments();
-    ASSERT_EQ(1, adjustments->get_Count());
+    ASSERT_EQ(adjustments->get_Count(), 1);
     
     adjustment = adjustments->idx_get(0);
-    ASSERT_EQ(u"adj", adjustment->get_Name());
-    ASSERT_EQ(30000, adjustment->get_Value());
+    ASSERT_EQ(adjustment->get_Name(), u"adj");
+    ASSERT_EQ(adjustment->get_Value(), 30000);
 }
 
 namespace gtest_test
@@ -4246,12 +4232,12 @@ void ExShape::ShadowFormatColor()
     //ExFor:ShadowFormat.Color
     //ExFor:ShadowFormat.Type
     //ExSummary:Shows how to get shadow color.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Shadow color.docx");
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Shadow color.docx"));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     System::SharedPtr<Aspose::Words::Drawing::ShadowFormat> shadowFormat = shape->get_ShadowFormat();
     
-    ASSERT_EQ(System::Drawing::Color::get_Red().ToArgb(), shadowFormat->get_Color().ToArgb());
-    ASSERT_EQ(Aspose::Words::Drawing::ShadowType::ShadowMixed, shadowFormat->get_Type());
+    ASSERT_EQ(shadowFormat->get_Color().ToArgb(), System::Drawing::Color::get_Red().ToArgb());
+    ASSERT_EQ(shadowFormat->get_Type(), ShadowType::ShadowMixed);
     //ExEnd:ShadowFormatColor
 }
 
@@ -4274,9 +4260,9 @@ void ExShape::SetActiveXProperties()
     //ExFor:Forms2OleControl.Height
     //ExFor:Forms2OleControl.Width
     //ExSummary:Shows how to set properties for ActiveX control.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"ActiveX controls.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"ActiveX controls.docx"));
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     auto oleControl = System::ExplicitCast<Aspose::Words::Drawing::Ole::Forms2OleControl>(shape->get_OleFormat()->get_OleControl());
     oleControl->set_ForeColor(System::Drawing::Color::FromArgb(0x17, 0xE1, 0x35));
     oleControl->set_BackColor(System::Drawing::Color::FromArgb(0x33, 0x97, 0xF4));
@@ -4284,10 +4270,10 @@ void ExShape::SetActiveXProperties()
     oleControl->set_Width(201.06);
     //ExEnd:SetActiveXProperties
     
-    ASSERT_EQ(System::Drawing::Color::FromArgb(0x17, 0xE1, 0x35).ToArgb(), oleControl->get_ForeColor().ToArgb());
-    ASSERT_EQ(System::Drawing::Color::FromArgb(0x33, 0x97, 0xF4).ToArgb(), oleControl->get_BackColor().ToArgb());
-    ASPOSE_ASSERT_EQ(100.54, oleControl->get_Height());
-    ASPOSE_ASSERT_EQ(201.06, oleControl->get_Width());
+    ASSERT_EQ(oleControl->get_ForeColor().ToArgb(), System::Drawing::Color::FromArgb(0x17, 0xE1, 0x35).ToArgb());
+    ASSERT_EQ(oleControl->get_BackColor().ToArgb(), System::Drawing::Color::FromArgb(0x33, 0x97, 0xF4).ToArgb());
+    ASPOSE_ASSERT_EQ(oleControl->get_Height(), 100.54);
+    ASPOSE_ASSERT_EQ(oleControl->get_Width(), 201.06);
 }
 
 namespace gtest_test
@@ -4308,20 +4294,20 @@ void ExShape::SelectRadioControl()
     //ExFor:OptionButtonControl.Selected
     //ExFor:OptionButtonControl.Type
     //ExSummary:Shows how to select radio button.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Radio buttons.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Radio buttons.docx"));
     
-    auto shape1 = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto shape1 = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     auto optionButton1 = System::ExplicitCast<Aspose::Words::Drawing::Ole::OptionButtonControl>(shape1->get_OleFormat()->get_OleControl());
     // Deselect selected first item.
     optionButton1->set_Selected(false);
     
-    auto shape2 = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 1, true));
+    auto shape2 = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 1, true));
     auto optionButton2 = System::ExplicitCast<Aspose::Words::Drawing::Ole::OptionButtonControl>(shape2->get_OleFormat()->get_OleControl());
     // Select second option button.
     optionButton2->set_Selected(true);
     
-    ASSERT_EQ(Aspose::Words::Drawing::Ole::Forms2OleControlType::OptionButton, optionButton1->get_Type());
-    ASSERT_EQ(Aspose::Words::Drawing::Ole::Forms2OleControlType::OptionButton, optionButton2->get_Type());
+    ASSERT_EQ(optionButton1->get_Type(), Forms2OleControlType::OptionButton);
+    ASSERT_EQ(optionButton2->get_Type(), Forms2OleControlType::OptionButton);
     
     doc->Save(get_ArtifactsDir() + u"Shape.SelectRadioControl.docx");
     //ExEnd:SelectRadioControl
@@ -4346,14 +4332,14 @@ void ExShape::CheckedCheckBox()
     //ExFor:CheckBoxControl.Type
     //ExFor:Forms2OleControlType
     //ExSummary:Shows how to change state of the CheckBox control.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"ActiveX controls.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"ActiveX controls.docx"));
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     auto checkBoxControl = System::ExplicitCast<Aspose::Words::Drawing::Ole::CheckBoxControl>(shape->get_OleFormat()->get_OleControl());
     checkBoxControl->set_Checked(true);
     
-    ASPOSE_ASSERT_EQ(true, checkBoxControl->get_Checked());
-    ASSERT_EQ(Aspose::Words::Drawing::Ole::Forms2OleControlType::CheckBox, checkBoxControl->get_Type());
+    ASPOSE_ASSERT_EQ(checkBoxControl->get_Checked(), true);
+    ASSERT_EQ(checkBoxControl->get_Type(), Forms2OleControlType::CheckBox);
     //ExEnd:CheckedCheckBox
 }
 
@@ -4377,12 +4363,12 @@ void ExShape::InsertGroupShape()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape1 = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 200, 250);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape1 = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(200), static_cast<double>(250));
     shape1->set_Left(20);
     shape1->set_Top(20);
     shape1->get_Stroke()->set_Color(System::Drawing::Color::get_Red());
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape2 = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Ellipse, 150, 200);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape2 = builder->InsertShape(ShapeType::Ellipse, static_cast<double>(150), static_cast<double>(200));
     shape2->set_Left(40);
     shape2->set_Top(50);
     shape2->get_Stroke()->set_Color(System::Drawing::Color::get_Green());
@@ -4422,12 +4408,12 @@ void ExShape::CombineGroupShape()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape1 = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Rectangle, 200, 250);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape1 = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(200), static_cast<double>(250));
     shape1->set_Left(20);
     shape1->set_Top(20);
     shape1->get_Stroke()->set_Color(System::Drawing::Color::get_Red());
     
-    System::SharedPtr<Aspose::Words::Drawing::Shape> shape2 = builder->InsertShape(Aspose::Words::Drawing::ShapeType::Ellipse, 150, 200);
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape2 = builder->InsertShape(ShapeType::Ellipse, static_cast<double>(150), static_cast<double>(200));
     shape2->set_Left(40);
     shape2->set_Top(50);
     shape2->get_Stroke()->set_Color(System::Drawing::Color::get_Green());
@@ -4442,13 +4428,13 @@ void ExShape::CombineGroupShape()
     doc->Save(get_ArtifactsDir() + u"Shape.CombineGroupShape.docx");
     //ExEnd:CombineGroupShape
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Shape.CombineGroupShape.docx");
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.CombineGroupShape.docx"));
     
-    System::SharedPtr<Aspose::Words::NodeCollection> shapes = doc->GetChildNodes(Aspose::Words::NodeType::Shape, true);
+    System::SharedPtr<Aspose::Words::NodeCollection> shapes = doc->GetChildNodes(NodeType::Shape, true);
     for (auto&& shape : System::IterateOver<Aspose::Words::Drawing::Shape>(shapes))
     {
-        ASPOSE_ASSERT_NE(0, shape->get_Width());
-        ASPOSE_ASSERT_NE(0, shape->get_Height());
+        ASPOSE_ASSERT_NE(shape->get_Width(), 0);
+        ASPOSE_ASSERT_NE(shape->get_Height(), 0);
     }
 }
 
@@ -4475,7 +4461,7 @@ void ExShape::InsertCommandButton()
     
     auto button1 = System::MakeObject<Aspose::Words::Drawing::Ole::CommandButtonControl>();
     System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertForms2OleControl(button1);
-    ASSERT_EQ(Aspose::Words::Drawing::Ole::Forms2OleControlType::CommandButton, button1->get_Type());
+    ASSERT_EQ(button1->get_Type(), Forms2OleControlType::CommandButton);
     //ExEnd:InsertCommandButton
 }
 
@@ -4495,9 +4481,9 @@ void ExShape::Hidden()
     //GistId:bb594993b5fe48692541e16f4d354ac2
     //ExFor:ShapeBase.Hidden
     //ExSummary:Shows how to hide the shape.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Shadow color.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Shadow color.docx"));
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     if (!shape->get_Hidden())
     {
         shape->set_Hidden(true);
@@ -4528,7 +4514,7 @@ void ExShape::CommandButtonCaption()
     auto button1 = System::MakeObject<Aspose::Words::Drawing::Ole::CommandButtonControl>();
     button1->set_Caption(u"Button caption");
     System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertForms2OleControl(button1);
-    ASSERT_EQ(u"Button caption", button1->get_Caption());
+    ASSERT_EQ(button1->get_Caption(), u"Button caption");
     //ExEnd:CommandButtonCaption
 }
 
@@ -4549,11 +4535,11 @@ void ExShape::ShadowFormatTransparency()
     //ExFor:ShadowFormat.Color
     //ExFor:ShadowFormat.Transparency
     //ExSummary:Shows how to set a color with transparency.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Shadow color.docx");
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Shadow color.docx"));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
     System::SharedPtr<Aspose::Words::Drawing::ShadowFormat> shadowFormat = shape->get_ShadowFormat();
-    shadowFormat->set_Type(Aspose::Words::Drawing::ShadowType::Shadow21);
+    shadowFormat->set_Type(ShadowType::Shadow21);
     shadowFormat->set_Color(System::Drawing::Color::get_Red());
     shadowFormat->set_Transparency(0.8);
     

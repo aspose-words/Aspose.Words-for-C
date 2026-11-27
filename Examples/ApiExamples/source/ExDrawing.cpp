@@ -1,9 +1,4 @@
-// Copyright (c) 2001-2026 Aspose Pty Ltd. All Rights Reserved.
-// This file is part of Aspose.Words. The source code in this file
-// is only intended as a supplement to the documentation, and is provided
-// "as is", without warranty of any kind, either expressed or implied.
-//////////////////////////////////////////////////////////////////////////
-#include "ExDrawing.h"
+﻿#include "ExDrawing.h"
 
 #include <testing/test_predicates.h>
 #include <system/test_tools/test_tools.h>
@@ -14,12 +9,9 @@
 #include <system/io/file_mode.h>
 #include <system/io/file_access.h>
 #include <system/io/file.h>
-#include <system/enum_helpers.h>
-#include <system/enum.h>
-#include <system/details/dispose_guard.h>
+#include <system/console.h>
 #include <system/array.h>
 #include <iostream>
-#include <gtest/gtest.h>
 #include <drawing/color.h>
 #include <cstdint>
 #include <Aspose.Words.Cpp/Model/Text/RunCollection.h>
@@ -46,8 +38,8 @@
 #include <Aspose.Words.Cpp/Model/Borders/BorderCollection.h>
 #include <Aspose.Words.Cpp/Model/Borders/Border.h>
 
-#include "TestUtil.h"
 #include "DocumentHelper.h"
+#include "TestUtil.h"
 
 
 using namespace Aspose::Words::Drawing;
@@ -72,13 +64,13 @@ System::String ExDrawing::ShapeGroupPrinter::GetText()
 Aspose::Words::VisitorAction ExDrawing::ShapeGroupPrinter::VisitGroupShapeStart(System::SharedPtr<Aspose::Words::Drawing::GroupShape> groupShape)
 {
     mBuilder->AppendLine(u"Shape group started:");
-    return Aspose::Words::VisitorAction::Continue;
+    return VisitorAction::Continue;
 }
 
 Aspose::Words::VisitorAction ExDrawing::ShapeGroupPrinter::VisitGroupShapeEnd(System::SharedPtr<Aspose::Words::Drawing::GroupShape> groupShape)
 {
     mBuilder->AppendLine(u"End of shape group");
-    return Aspose::Words::VisitorAction::Continue;
+    return VisitorAction::Continue;
 }
 
 Aspose::Words::VisitorAction ExDrawing::ShapeGroupPrinter::VisitShapeStart(System::SharedPtr<Aspose::Words::Drawing::Shape> shape)
@@ -88,13 +80,13 @@ Aspose::Words::VisitorAction ExDrawing::ShapeGroupPrinter::VisitShapeStart(Syste
     mBuilder->AppendLine(System::String(u"\t\tHeight: ") + shape->get_Height());
     mBuilder->AppendLine(System::String(u"\t\tStroke color: ") + shape->get_Stroke()->get_Color());
     mBuilder->AppendLine(System::String(u"\t\tFill color: ") + shape->get_Fill()->get_ForeColor());
-    return Aspose::Words::VisitorAction::Continue;
+    return VisitorAction::Continue;
 }
 
 Aspose::Words::VisitorAction ExDrawing::ShapeGroupPrinter::VisitShapeEnd(System::SharedPtr<Aspose::Words::Drawing::Shape> shape)
 {
     mBuilder->AppendLine(u"\tEnd of shape");
-    return Aspose::Words::VisitorAction::Continue;
+    return VisitorAction::Continue;
 }
 
 
@@ -102,26 +94,25 @@ RTTI_INFO_IMPL_HASH(1131775854u, ::Aspose::Words::ApiExamples::ExDrawing, ThisTy
 
 void ExDrawing::TestGroupShapes(System::SharedPtr<Aspose::Words::Document> doc)
 {
-    doc = Aspose::Words::ApiExamples::DocumentHelper::SaveOpen(doc);
-    auto shapes = System::ExplicitCast<Aspose::Words::Drawing::GroupShape>(doc->GetChild(Aspose::Words::NodeType::GroupShape, 0, true));
+    doc = DocumentHelper::SaveOpen(doc);
+    auto shapes = System::ExplicitCast<Aspose::Words::Drawing::GroupShape>(doc->GetChild(NodeType::GroupShape, 0, true));
     
-    ASSERT_EQ(2, shapes->GetChildNodes(Aspose::Words::NodeType::Any, false)->get_Count());
+    ASSERT_EQ(shapes->GetChildNodes(NodeType::Any, false)->get_Count(), 2);
     
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(shapes->GetChildNodes(Aspose::Words::NodeType::Any, false)->idx_get(0));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(shapes->GetChildNodes(NodeType::Any, false)->idx_get(0));
     
-    ASSERT_EQ(Aspose::Words::Drawing::ShapeType::Balloon, shape->get_ShapeType());
-    ASPOSE_ASSERT_EQ(200.0, shape->get_Width());
-    ASPOSE_ASSERT_EQ(200.0, shape->get_Height());
-    ASSERT_EQ(System::Drawing::Color::get_Red().ToArgb(), shape->get_StrokeColor().ToArgb());
+    ASSERT_EQ(shape->get_ShapeType(), ShapeType::Balloon);
+    ASPOSE_ASSERT_EQ(shape->get_Width(), 200.0);
+    ASPOSE_ASSERT_EQ(shape->get_Height(), 200.0);
+    ASSERT_EQ(shape->get_StrokeColor().ToArgb(), System::Drawing::Color::get_Red().ToArgb());
     
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(shapes->GetChildNodes(Aspose::Words::NodeType::Any, false)->idx_get(1));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(shapes->GetChildNodes(NodeType::Any, false)->idx_get(1));
     
-    ASSERT_EQ(Aspose::Words::Drawing::ShapeType::Cube, shape->get_ShapeType());
-    ASPOSE_ASSERT_EQ(100.0, shape->get_Width());
-    ASPOSE_ASSERT_EQ(100.0, shape->get_Height());
-    ASSERT_EQ(System::Drawing::Color::get_Blue().ToArgb(), shape->get_StrokeColor().ToArgb());
+    ASSERT_EQ(shape->get_ShapeType(), ShapeType::Cube);
+    ASPOSE_ASSERT_EQ(shape->get_Width(), 100.0);
+    ASPOSE_ASSERT_EQ(shape->get_Height(), 100.0);
+    ASSERT_EQ(shape->get_StrokeColor().ToArgb(), System::Drawing::Color::get_Blue().ToArgb());
 }
-
 
 namespace gtest_test
 {
@@ -163,7 +154,7 @@ void ExDrawing::TypeOfImage()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     System::SharedPtr<Aspose::Words::Drawing::Shape> imgShape = builder->InsertImage(get_ImageDir() + u"Logo.jpg");
-    ASSERT_EQ(Aspose::Words::Drawing::ImageType::Jpeg, imgShape->get_ImageData()->get_ImageType());
+    ASSERT_EQ(imgShape->get_ImageData()->get_ImageType(), ImageType::Jpeg);
     //ExEnd
 }
 
@@ -187,7 +178,7 @@ void ExDrawing::FillSolid()
     //ExFor:Fill.Transparency
     //ExFor:Font.Fill
     //ExSummary:Shows how to convert any of the fills back to solid fill.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Two color gradient.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Two color gradient.docx"));
     
     // Get Fill object for Font of the first Run.
     System::SharedPtr<Aspose::Words::Drawing::Fill> fill = doc->get_FirstSection()->get_Body()->get_Paragraphs()->idx_get(0)->get_Runs()->idx_get(0)->get_Font()->get_Fill();
@@ -224,20 +215,20 @@ void ExDrawing::StrokePattern()
     //ExFor:Stroke.Color2
     //ExFor:Stroke.ImageBytes
     //ExSummary:Shows how to process shape stroke features.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Shape stroke pattern border.docx");
-    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Shape stroke pattern border.docx"));
+    auto shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     System::SharedPtr<Aspose::Words::Drawing::Stroke> stroke = shape->get_Stroke();
     
     // Strokes can have two colors, which are used to create a pattern defined by two-tone image data.
     // Strokes with a single color do not use the Color2 property.
-    ASPOSE_ASSERT_EQ(System::Drawing::Color::FromArgb(255, 128, 0, 0), stroke->get_Color());
-    ASPOSE_ASSERT_EQ(System::Drawing::Color::FromArgb(255, 255, 255, 0), stroke->get_Color2());
+    ASPOSE_ASSERT_EQ(stroke->get_Color(), System::Drawing::Color::FromArgb(255, 128, 0, 0));
+    ASPOSE_ASSERT_EQ(stroke->get_Color2(), System::Drawing::Color::FromArgb(255, 255, 255, 0));
     
     ASSERT_FALSE(System::TestTools::IsNull(stroke->get_ImageBytes()));
     System::IO::File::WriteAllBytes(get_ArtifactsDir() + u"Drawing.StrokePattern.png", stroke->get_ImageBytes());
     //ExEnd
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyImage(8, 8, get_ArtifactsDir() + u"Drawing.StrokePattern.png");
+    TestUtil::VerifyImage(8, 8, get_ArtifactsDir() + u"Drawing.StrokePattern.png");
 }
 
 namespace gtest_test
@@ -258,12 +249,12 @@ void ExDrawing::GroupOfShapes()
     // If you need to create "NonPrimitive" shapes, such as SingleCornerSnipped, TopCornersSnipped, DiagonalCornersSnipped,
     // TopCornersOneRoundedOneSnipped, SingleCornerRounded, TopCornersRounded, DiagonalCornersRounded
     // please use DocumentBuilder.InsertShape methods.
-    auto balloon = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Balloon);
+    auto balloon = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Balloon);
     balloon->set_Width(200);
     balloon->set_Height(200);
     balloon->get_Stroke()->set_Color(System::Drawing::Color::get_Red());
     
-    auto cube = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Cube);
+    auto cube = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Cube);
     cube->set_Width(100);
     cube->set_Height(100);
     cube->get_Stroke()->set_Color(System::Drawing::Color::get_Blue());
@@ -302,10 +293,10 @@ void ExDrawing::TextBox()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    auto textbox = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::TextBox);
+    auto textbox = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::TextBox);
     textbox->set_Width(100);
     textbox->set_Height(100);
-    textbox->get_TextBox()->set_LayoutFlow(Aspose::Words::Drawing::LayoutFlow::BottomToTop);
+    textbox->get_TextBox()->set_LayoutFlow(LayoutFlow::BottomToTop);
     
     textbox->AppendChild<System::SharedPtr<Aspose::Words::Paragraph>>(System::MakeObject<Aspose::Words::Paragraph>(doc));
     builder->InsertNode(textbox);
@@ -316,14 +307,14 @@ void ExDrawing::TextBox()
     doc->Save(get_ArtifactsDir() + u"Drawing.TextBox.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Drawing.TextBox.docx");
-    textbox = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Drawing.TextBox.docx"));
+    textbox = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    ASSERT_EQ(Aspose::Words::Drawing::ShapeType::TextBox, textbox->get_ShapeType());
-    ASPOSE_ASSERT_EQ(100.0, textbox->get_Width());
-    ASPOSE_ASSERT_EQ(100.0, textbox->get_Height());
-    ASSERT_EQ(Aspose::Words::Drawing::LayoutFlow::BottomToTop, textbox->get_TextBox()->get_LayoutFlow());
-    ASSERT_EQ(u"This text is flipped 90 degrees to the left.", textbox->GetText().Trim());
+    ASSERT_EQ(textbox->get_ShapeType(), ShapeType::TextBox);
+    ASPOSE_ASSERT_EQ(textbox->get_Width(), 100.0);
+    ASPOSE_ASSERT_EQ(textbox->get_Height(), 100.0);
+    ASSERT_EQ(textbox->get_TextBox()->get_LayoutFlow(), LayoutFlow::BottomToTop);
+    ASSERT_EQ(textbox->GetText().Trim(), u"This text is flipped 90 degrees to the left.");
 }
 
 namespace gtest_test
@@ -343,16 +334,16 @@ void ExDrawing::GetDataFromImage()
     //ExFor:ImageData.ToByteArray
     //ExFor:ImageData.ToStream
     //ExSummary:Shows how to create an image file from a shape's raw image data.
-    auto imgSourceDoc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Images.docx");
-    ASSERT_EQ(10, imgSourceDoc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->get_Count());
+    auto imgSourceDoc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Images.docx"));
+    ASSERT_EQ(imgSourceDoc->GetChildNodes(NodeType::Shape, true)->get_Count(), 10);
     //ExSkip
     
-    auto imgShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(imgSourceDoc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    auto imgShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(imgSourceDoc->GetChild(NodeType::Shape, 0, true));
     
     ASSERT_TRUE(imgShape->get_HasImage());
     
     // ToByteArray() returns the array stored in the ImageBytes property.
-    ASPOSE_ASSERT_EQ(imgShape->get_ImageData()->get_ImageBytes(), imgShape->get_ImageData()->ToByteArray());
+    ASPOSE_ASSERT_EQ(imgShape->get_ImageData()->ToByteArray(), imgShape->get_ImageData()->get_ImageBytes());
     
     // Save the shape's image data to an image file in the local file system.
     {
@@ -364,7 +355,7 @@ void ExDrawing::GetDataFromImage()
     }
     //ExEnd
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyImage(2467, 1500, get_ArtifactsDir() + u"Drawing.GetDataFromImage.png");
+    TestUtil::VerifyImage(2467, 1500, get_ArtifactsDir() + u"Drawing.GetDataFromImage.png");
 }
 
 namespace gtest_test
@@ -394,8 +385,8 @@ void ExDrawing::ImageData()
     //ExFor:ImageData.IsLinkOnly
     //ExFor:ImageData.Title
     //ExSummary:Shows how to edit a shape's image data.
-    auto imgSourceDoc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Images.docx");
-    auto sourceShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(imgSourceDoc->GetChildNodes(Aspose::Words::NodeType::Shape, true)->idx_get(0));
+    auto imgSourceDoc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Images.docx"));
+    auto sourceShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(imgSourceDoc->GetChildNodes(NodeType::Shape, true)->idx_get(0));
     
     auto dstDoc = System::MakeObject<Aspose::Words::Document>();
     
@@ -410,8 +401,8 @@ void ExDrawing::ImageData()
     ASSERT_TRUE(imageData->get_HasImage());
     
     // If an image has no borders, its ImageData object will define the border color as empty.
-    ASSERT_EQ(4, imageData->get_Borders()->get_Count());
-    ASPOSE_ASSERT_EQ(System::Drawing::Color::Empty, imageData->get_Borders()->idx_get(0)->get_Color());
+    ASSERT_EQ(imageData->get_Borders()->get_Count(), 4);
+    ASPOSE_ASSERT_EQ(imageData->get_Borders()->idx_get(0)->get_Color(), System::Drawing::Color::Empty);
     
     // This image does not link to another shape or image file in the local file system.
     ASSERT_FALSE(imageData->get_IsLink());
@@ -449,28 +440,28 @@ void ExDrawing::ImageData()
     dstDoc->Save(get_ArtifactsDir() + u"Drawing.ImageData.docx");
     //ExEnd
     
-    imgSourceDoc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Drawing.ImageData.docx");
-    sourceShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(imgSourceDoc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    imgSourceDoc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Drawing.ImageData.docx"));
+    sourceShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(imgSourceDoc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyImageInShape(2467, 1500, Aspose::Words::Drawing::ImageType::Jpeg, sourceShape);
-    ASSERT_EQ(u"Imported Image", sourceShape->get_ImageData()->get_Title());
-    ASSERT_NEAR(0.8, sourceShape->get_ImageData()->get_Brightness(), 0.1);
-    ASSERT_NEAR(1.0, sourceShape->get_ImageData()->get_Contrast(), 0.1);
-    ASSERT_EQ(System::Drawing::Color::get_White().ToArgb(), sourceShape->get_ImageData()->get_ChromaKey().ToArgb());
+    TestUtil::VerifyImageInShape(2467, 1500, ImageType::Jpeg, sourceShape);
+    ASSERT_EQ(sourceShape->get_ImageData()->get_Title(), u"Imported Image");
+    ASSERT_NEAR(sourceShape->get_ImageData()->get_Brightness(), 0.8, 0.1);
+    ASSERT_NEAR(sourceShape->get_ImageData()->get_Contrast(), 1.0, 0.1);
+    ASSERT_EQ(sourceShape->get_ImageData()->get_ChromaKey().ToArgb(), System::Drawing::Color::get_White().ToArgb());
     
-    sourceShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(imgSourceDoc->GetChild(Aspose::Words::NodeType::Shape, 1, true));
+    sourceShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(imgSourceDoc->GetChild(NodeType::Shape, 1, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyImageInShape(2467, 1500, Aspose::Words::Drawing::ImageType::Jpeg, sourceShape);
+    TestUtil::VerifyImageInShape(2467, 1500, ImageType::Jpeg, sourceShape);
     ASSERT_TRUE(sourceShape->get_ImageData()->get_GrayScale());
     
-    sourceShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(imgSourceDoc->GetChild(Aspose::Words::NodeType::Shape, 2, true));
+    sourceShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(imgSourceDoc->GetChild(NodeType::Shape, 2, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyImageInShape(2467, 1500, Aspose::Words::Drawing::ImageType::Jpeg, sourceShape);
+    TestUtil::VerifyImageInShape(2467, 1500, ImageType::Jpeg, sourceShape);
     ASSERT_TRUE(sourceShape->get_ImageData()->get_BiLevel());
-    ASSERT_NEAR(0.3, sourceShape->get_ImageData()->get_CropBottom(), 0.1);
-    ASSERT_NEAR(0.3, sourceShape->get_ImageData()->get_CropLeft(), 0.1);
-    ASSERT_NEAR(0.3, sourceShape->get_ImageData()->get_CropTop(), 0.1);
-    ASSERT_NEAR(0.3, sourceShape->get_ImageData()->get_CropRight(), 0.1);
+    ASSERT_NEAR(sourceShape->get_ImageData()->get_CropBottom(), 0.3, 0.1);
+    ASSERT_NEAR(sourceShape->get_ImageData()->get_CropLeft(), 0.3, 0.1);
+    ASSERT_NEAR(sourceShape->get_ImageData()->get_CropTop(), 0.3, 0.1);
+    ASSERT_NEAR(sourceShape->get_ImageData()->get_CropRight(), 0.3, 0.1);
 }
 
 namespace gtest_test
@@ -502,12 +493,12 @@ void ExDrawing::ImageSize()
     System::SharedPtr<Aspose::Words::Drawing::ImageSize> imageSize = shape->get_ImageData()->get_ImageSize();
     
     // The ImageSize object contains read-only information about the image within the shape.
-    ASSERT_EQ(400, imageSize->get_HeightPixels());
-    ASSERT_EQ(400, imageSize->get_WidthPixels());
+    ASSERT_EQ(imageSize->get_HeightPixels(), 400);
+    ASSERT_EQ(imageSize->get_WidthPixels(), 400);
     
     const double delta = 0.05;
-    ASSERT_NEAR(95.98, imageSize->get_HorizontalResolution(), delta);
-    ASSERT_NEAR(95.98, imageSize->get_VerticalResolution(), delta);
+    ASSERT_NEAR(imageSize->get_HorizontalResolution(), 95.98, delta);
+    ASSERT_NEAR(imageSize->get_VerticalResolution(), 95.98, delta);
     
     // We can base the size of the shape on the size of its image to avoid stretching the image.
     shape->set_Width(imageSize->get_WidthPoints() * 2);
@@ -516,19 +507,19 @@ void ExDrawing::ImageSize()
     doc->Save(get_ArtifactsDir() + u"Drawing.ImageSize.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Drawing.ImageSize.docx");
-    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(Aspose::Words::NodeType::Shape, 0, true));
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Drawing.ImageSize.docx"));
+    shape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true));
     
-    Aspose::Words::ApiExamples::TestUtil::VerifyImageInShape(400, 400, Aspose::Words::Drawing::ImageType::Jpeg, shape);
-    ASPOSE_ASSERT_EQ(600.0, shape->get_Width());
-    ASPOSE_ASSERT_EQ(600.0, shape->get_Height());
+    TestUtil::VerifyImageInShape(400, 400, ImageType::Jpeg, shape);
+    ASPOSE_ASSERT_EQ(shape->get_Width(), 600.0);
+    ASPOSE_ASSERT_EQ(shape->get_Height(), 600.0);
     
     imageSize = shape->get_ImageData()->get_ImageSize();
     
-    ASSERT_EQ(400, imageSize->get_HeightPixels());
-    ASSERT_EQ(400, imageSize->get_WidthPixels());
-    ASSERT_NEAR(95.98, imageSize->get_HorizontalResolution(), delta);
-    ASSERT_NEAR(95.98, imageSize->get_VerticalResolution(), delta);
+    ASSERT_EQ(imageSize->get_HeightPixels(), 400);
+    ASSERT_EQ(imageSize->get_WidthPixels(), 400);
+    ASSERT_NEAR(imageSize->get_HorizontalResolution(), 95.98, delta);
+    ASSERT_NEAR(imageSize->get_VerticalResolution(), 95.98, delta);
 }
 
 namespace gtest_test

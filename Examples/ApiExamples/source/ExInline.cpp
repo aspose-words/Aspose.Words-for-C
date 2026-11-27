@@ -1,16 +1,10 @@
-// Copyright (c) 2001-2026 Aspose Pty Ltd. All Rights Reserved.
-// This file is part of Aspose.Words. The source code in this file
-// is only intended as a supplement to the documentation, and is provided
-// "as is", without warranty of any kind, either expressed or implied.
-//////////////////////////////////////////////////////////////////////////
-#include "ExInline.h"
+﻿#include "ExInline.h"
 
 #include <testing/test_predicates.h>
 #include <system/test_tools/test_tools.h>
 #include <system/test_tools/compare.h>
 #include <system/object_ext.h>
 #include <system/array.h>
-#include <gtest/gtest.h>
 #include <cstdint>
 #include <Aspose.Words.Cpp/Model/Text/RunCollection.h>
 #include <Aspose.Words.Cpp/Model/Text/Run.h>
@@ -75,7 +69,7 @@ void ExInline::InlineRevisions()
     //ExFor:RunCollection.Item(Int32)
     //ExFor:RunCollection.ToArray
     //ExSummary:Shows how to determine the revision type of an inline node.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Revision runs.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Revision runs.docx"));
     
     // When we edit the document while the "Track Changes" option, found in via Review -> Tracking,
     // is turned on in Microsoft Word, the changes we apply count as revisions.
@@ -83,7 +77,7 @@ void ExInline::InlineRevisions()
     // invoking the document's "StartTrackRevisions" method and stop tracking by using the "StopTrackRevisions" method.
     // We can either accept revisions to assimilate them into the document
     // or reject them to change the proposed change effectively.
-    ASSERT_EQ(6, doc->get_Revisions()->get_Count());
+    ASSERT_EQ(doc->get_Revisions()->get_Count(), 6);
     
     // The parent node of a revision is the run that the revision concerns. A Run is an Inline node.
     auto run = System::ExplicitCast<Aspose::Words::Run>(doc->get_Revisions()->idx_get(0)->get_ParentNode());
@@ -91,7 +85,7 @@ void ExInline::InlineRevisions()
     System::SharedPtr<Aspose::Words::Paragraph> firstParagraph = run->get_ParentParagraph();
     System::SharedPtr<Aspose::Words::RunCollection> runs = firstParagraph->get_Runs();
     
-    ASSERT_EQ(6, runs->ToArray()->get_Length());
+    ASSERT_EQ(runs->ToArray()->get_Length(), 6);
     
     // Below are five types of revisions that can flag an Inline node.
     // 1 -  An "insert" revision:

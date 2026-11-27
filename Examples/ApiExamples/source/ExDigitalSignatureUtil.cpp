@@ -1,11 +1,7 @@
-// Copyright (c) 2001-2026 Aspose Pty Ltd. All Rights Reserved.
-// This file is part of Aspose.Words. The source code in this file
-// is only intended as a supplement to the documentation, and is provided
-// "as is", without warranty of any kind, either expressed or implied.
-//////////////////////////////////////////////////////////////////////////
-#include "ExDigitalSignatureUtil.h"
+﻿#include "ExDigitalSignatureUtil.h"
 
 #include <testing/test_predicates.h>
+#include <system/timespan.h>
 #include <system/test_tools/test_tools.h>
 #include <system/test_tools/compare.h>
 #include <system/object_ext.h>
@@ -14,10 +10,9 @@
 #include <system/io/file_mode.h>
 #include <system/io/file.h>
 #include <system/exceptions.h>
-#include <system/details/dispose_guard.h>
 #include <system/date_time.h>
 #include <system/array.h>
-#include <gtest/gtest.h>
+#include <system/action.h>
 #include <functional>
 #include <cstdint>
 #include <Aspose.Words.Cpp/Model/Loading/LoadOptions.h>
@@ -27,6 +22,7 @@
 #include <Aspose.Words.Cpp/Model/DigitalSignatures/SignOptions.h>
 #include <Aspose.Words.Cpp/Model/DigitalSignatures/DigitalSignatureUtil.h>
 #include <Aspose.Words.Cpp/Model/DigitalSignatures/DigitalSignatureType.h>
+#include <Aspose.Words.Cpp/Model/DigitalSignatures/DigitalSignatureTimestampSettings.h>
 #include <Aspose.Words.Cpp/Model/DigitalSignatures/DigitalSignatureCollection.h>
 #include <Aspose.Words.Cpp/Model/DigitalSignatures/DigitalSignature.h>
 #include <Aspose.Words.Cpp/Model/DigitalSignatures/CertificateHolder.h>
@@ -82,16 +78,16 @@ void ExDigitalSignatureUtil::Load()
     //ExSummary:Shows how to load signatures from a digitally signed document.
     // There are two ways of loading a signed document's collection of digital signatures using the DigitalSignatureUtil class.
     // 1 -  Load from a document from a local file system filename:
-    System::SharedPtr<Aspose::Words::DigitalSignatures::DigitalSignatureCollection> digitalSignatures = Aspose::Words::DigitalSignatures::DigitalSignatureUtil::LoadSignatures(get_MyDir() + u"Digitally signed.docx");
+    System::SharedPtr<Aspose::Words::DigitalSignatures::DigitalSignatureCollection> digitalSignatures = DigitalSignatureUtil::LoadSignatures(get_MyDir() + u"Digitally signed.docx");
     
     // If this collection is nonempty, then we can verify that the document is digitally signed.
-    ASSERT_EQ(1, digitalSignatures->get_Count());
+    ASSERT_EQ(digitalSignatures->get_Count(), 1);
     
     // 2 -  Load from a document from a FileStream:
     {
         System::SharedPtr<System::IO::Stream> stream = System::MakeObject<System::IO::FileStream>(get_MyDir() + u"Digitally signed.docx", System::IO::FileMode::Open);
-        digitalSignatures = Aspose::Words::DigitalSignatures::DigitalSignatureUtil::LoadSignatures(stream);
-        ASSERT_EQ(1, digitalSignatures->get_Count());
+        digitalSignatures = DigitalSignatureUtil::LoadSignatures(stream);
+        ASSERT_EQ(digitalSignatures->get_Count(), 1);
     }
     //ExEnd
 }
@@ -117,20 +113,20 @@ void ExDigitalSignatureUtil::Remove()
     // There are two ways of using the DigitalSignatureUtil class to remove digital signatures
     // from a signed document by saving an unsigned copy of it somewhere else in the local file system.
     // 1 - Determine the locations of both the signed document and the unsigned copy by filename strings:
-    Aspose::Words::DigitalSignatures::DigitalSignatureUtil::RemoveAllSignatures(get_MyDir() + u"Digitally signed.docx", get_ArtifactsDir() + u"DigitalSignatureUtil.LoadAndRemove.FromString.docx");
+    DigitalSignatureUtil::RemoveAllSignatures(get_MyDir() + u"Digitally signed.docx", get_ArtifactsDir() + u"DigitalSignatureUtil.LoadAndRemove.FromString.docx");
     
     // 2 - Determine the locations of both the signed document and the unsigned copy by file streams:
     {
         System::SharedPtr<System::IO::Stream> streamIn = System::MakeObject<System::IO::FileStream>(get_MyDir() + u"Digitally signed.docx", System::IO::FileMode::Open);
         {
             System::SharedPtr<System::IO::Stream> streamOut = System::MakeObject<System::IO::FileStream>(get_ArtifactsDir() + u"DigitalSignatureUtil.LoadAndRemove.FromStream.docx", System::IO::FileMode::Create);
-            Aspose::Words::DigitalSignatures::DigitalSignatureUtil::RemoveAllSignatures(streamIn, streamOut);
+            DigitalSignatureUtil::RemoveAllSignatures(streamIn, streamOut);
         }
     }
     
     // Verify that both our output documents have no digital signatures.
-    ASSERT_EQ(0, Aspose::Words::DigitalSignatures::DigitalSignatureUtil::LoadSignatures(get_ArtifactsDir() + u"DigitalSignatureUtil.LoadAndRemove.FromString.docx")->get_Count());
-    ASSERT_EQ(0, Aspose::Words::DigitalSignatures::DigitalSignatureUtil::LoadSignatures(get_ArtifactsDir() + u"DigitalSignatureUtil.LoadAndRemove.FromStream.docx")->get_Count());
+    ASSERT_EQ(DigitalSignatureUtil::LoadSignatures(get_ArtifactsDir() + u"DigitalSignatureUtil.LoadAndRemove.FromString.docx")->get_Count(), 0);
+    ASSERT_EQ(DigitalSignatureUtil::LoadSignatures(get_ArtifactsDir() + u"DigitalSignatureUtil.LoadAndRemove.FromStream.docx")->get_Count(), 0);
     //ExEnd
 }
 
@@ -146,9 +142,9 @@ TEST_F(ExDigitalSignatureUtil, Remove)
 
 void ExDigitalSignatureUtil::RemoveSignatures()
 {
-    Aspose::Words::DigitalSignatures::DigitalSignatureUtil::RemoveAllSignatures(get_MyDir() + u"Digitally signed.odt", get_ArtifactsDir() + u"DigitalSignatureUtil.RemoveSignatures.odt");
+    DigitalSignatureUtil::RemoveAllSignatures(get_MyDir() + u"Digitally signed.odt", get_ArtifactsDir() + u"DigitalSignatureUtil.RemoveSignatures.odt");
     
-    ASSERT_EQ(0, Aspose::Words::DigitalSignatures::DigitalSignatureUtil::LoadSignatures(get_ArtifactsDir() + u"DigitalSignatureUtil.RemoveSignatures.odt")->get_Count());
+    ASSERT_EQ(DigitalSignatureUtil::LoadSignatures(get_ArtifactsDir() + u"DigitalSignatureUtil.RemoveSignatures.odt")->get_Count(), 0);
 }
 
 namespace gtest_test
@@ -172,7 +168,7 @@ void ExDigitalSignatureUtil::SignDocument()
     //ExFor:SignOptions.SignTime
     //ExSummary:Shows how to digitally sign documents.
     // Create an X.509 certificate from a PKCS#12 store, which should contain a private key.
-    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> certificateHolder = Aspose::Words::DigitalSignatures::CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
+    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> certificateHolder = CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
     
     // Create a comment and date which will be applied with our new digital signature.
     auto signOptions = System::MakeObject<Aspose::Words::DigitalSignatures::SignOptions>();
@@ -185,22 +181,22 @@ void ExDigitalSignatureUtil::SignDocument()
         System::SharedPtr<System::IO::Stream> streamIn = System::MakeObject<System::IO::FileStream>(get_MyDir() + u"Document.docx", System::IO::FileMode::Open);
         {
             System::SharedPtr<System::IO::Stream> streamOut = System::MakeObject<System::IO::FileStream>(get_ArtifactsDir() + u"DigitalSignatureUtil.SignDocument.docx", System::IO::FileMode::OpenOrCreate);
-            Aspose::Words::DigitalSignatures::DigitalSignatureUtil::Sign(streamIn, streamOut, certificateHolder, signOptions);
+            DigitalSignatureUtil::Sign(streamIn, streamOut, certificateHolder, signOptions);
         }
     }
     //ExEnd
     
     {
         System::SharedPtr<System::IO::Stream> stream = System::MakeObject<System::IO::FileStream>(get_ArtifactsDir() + u"DigitalSignatureUtil.SignDocument.docx", System::IO::FileMode::Open);
-        System::SharedPtr<Aspose::Words::DigitalSignatures::DigitalSignatureCollection> digitalSignatures = Aspose::Words::DigitalSignatures::DigitalSignatureUtil::LoadSignatures(stream);
-        ASSERT_EQ(1, digitalSignatures->get_Count());
+        System::SharedPtr<Aspose::Words::DigitalSignatures::DigitalSignatureCollection> digitalSignatures = DigitalSignatureUtil::LoadSignatures(stream);
+        ASSERT_EQ(digitalSignatures->get_Count(), 1);
         
         System::SharedPtr<Aspose::Words::DigitalSignatures::DigitalSignature> signature = digitalSignatures->idx_get(0);
         
         ASSERT_TRUE(signature->get_IsValid());
-        ASSERT_EQ(Aspose::Words::DigitalSignatures::DigitalSignatureType::XmlDsig, signature->get_SignatureType());
-        ASSERT_EQ(System::ObjectExt::ToString(signOptions->get_SignTime()), System::ObjectExt::ToString(signature->get_SignTime()));
-        ASSERT_EQ(u"My comment", signature->get_Comments());
+        ASSERT_EQ(signature->get_SignatureType(), DigitalSignatureType::XmlDsig);
+        ASSERT_EQ(System::ObjectExt::ToString(signature->get_SignTime()), System::ObjectExt::ToString(signOptions->get_SignTime()));
+        ASSERT_EQ(signature->get_Comments(), u"My comment");
     }
 }
 
@@ -222,7 +218,7 @@ void ExDigitalSignatureUtil::DecryptionPassword()
     //ExFor:LoadOptions.Password
     //ExSummary:Shows how to sign encrypted document file.
     // Create an X.509 certificate from a PKCS#12 store, which should contain a private key.
-    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> certificateHolder = Aspose::Words::DigitalSignatures::CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
+    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> certificateHolder = CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
     
     // Create a comment, date, and decryption password which will be applied with our new digital signature.
     auto signOptions = System::MakeObject<Aspose::Words::DigitalSignatures::SignOptions>();
@@ -234,18 +230,18 @@ void ExDigitalSignatureUtil::DecryptionPassword()
     System::String inputFileName = get_MyDir() + u"Encrypted.docx";
     System::String outputFileName = get_ArtifactsDir() + u"DigitalSignatureUtil.DecryptionPassword.docx";
     
-    Aspose::Words::DigitalSignatures::DigitalSignatureUtil::Sign(inputFileName, outputFileName, certificateHolder, signOptions);
+    DigitalSignatureUtil::Sign(inputFileName, outputFileName, certificateHolder, signOptions);
     //ExEnd
     
     // Open encrypted document from a file.
     auto loadOptions = System::MakeObject<Aspose::Words::Loading::LoadOptions>(u"docPassword");
-    ASSERT_EQ(signOptions->get_DecryptionPassword(), loadOptions->get_Password());
+    ASSERT_EQ(loadOptions->get_Password(), signOptions->get_DecryptionPassword());
     
     // Check that encrypted document was successfully signed.
     auto signedDoc = System::MakeObject<Aspose::Words::Document>(outputFileName, loadOptions);
     System::SharedPtr<Aspose::Words::DigitalSignatures::DigitalSignatureCollection> signatures = signedDoc->get_DigitalSignatures();
     
-    ASSERT_EQ(1, signatures->get_Count());
+    ASSERT_EQ(signatures->get_Count(), 1);
     ASSERT_TRUE(signatures->get_IsValid());
 }
 
@@ -261,16 +257,16 @@ TEST_F(ExDigitalSignatureUtil, DecryptionPassword)
 
 void ExDigitalSignatureUtil::SignDocumentObfuscationBug()
 {
-    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> ch = Aspose::Words::DigitalSignatures::CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
+    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> ch = CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
     
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Structured document tags.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Structured document tags.docx"));
     System::String outputFileName = get_ArtifactsDir() + u"DigitalSignatureUtil.SignDocumentObfuscationBug.doc";
     
     auto signOptions = System::MakeObject<Aspose::Words::DigitalSignatures::SignOptions>();
     signOptions->set_Comments(u"Comment");
     signOptions->set_SignTime(System::DateTime::get_Now());
     
-    Aspose::Words::DigitalSignatures::DigitalSignatureUtil::Sign(doc->get_OriginalFileName(), outputFileName, ch, signOptions);
+    DigitalSignatureUtil::Sign(doc->get_OriginalFileName(), outputFileName, ch, signOptions);
 }
 
 namespace gtest_test
@@ -285,7 +281,7 @@ TEST_F(ExDigitalSignatureUtil, SignDocumentObfuscationBug)
 
 void ExDigitalSignatureUtil::IncorrectDecryptionPassword()
 {
-    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> certificateHolder = Aspose::Words::DigitalSignatures::CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
+    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> certificateHolder = CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
     
     auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Encrypted.docx", System::MakeObject<Aspose::Words::Loading::LoadOptions>(u"docPassword"));
     System::String outputFileName = get_ArtifactsDir() + u"DigitalSignatureUtil.IncorrectDecryptionPassword.docx";
@@ -295,10 +291,10 @@ void ExDigitalSignatureUtil::IncorrectDecryptionPassword()
     signOptions->set_SignTime(System::DateTime::get_Now());
     signOptions->set_DecryptionPassword(u"docPassword1");
     
-    ASSERT_THROW(static_cast<std::function<void()>>([&doc, &outputFileName, &certificateHolder, &signOptions]() -> void
+    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&signOptions, &outputFileName, &doc, &certificateHolder]() -> void
     {
-        Aspose::Words::DigitalSignatures::DigitalSignatureUtil::Sign(doc->get_OriginalFileName(), outputFileName, certificateHolder, signOptions);
-    })(), Aspose::Words::IncorrectPasswordException) << "The document password is incorrect.";
+        DigitalSignatureUtil::Sign(doc->get_OriginalFileName(), outputFileName, certificateHolder, signOptions);
+    }))(), Aspose::Words::IncorrectPasswordException) << "The document password is incorrect.";
 }
 
 namespace gtest_test
@@ -318,10 +314,10 @@ void ExDigitalSignatureUtil::NoArgumentsForSing()
     signOptions->set_SignTime(System::DateTime::get_Now());
     signOptions->set_DecryptionPassword(System::String::Empty);
     
-    ASSERT_THROW(static_cast<std::function<void()>>([&signOptions]() -> void
+    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&signOptions]() -> void
     {
-        Aspose::Words::DigitalSignatures::DigitalSignatureUtil::Sign(System::String::Empty, System::String::Empty, nullptr, signOptions);
-    })(), System::ArgumentException);
+        DigitalSignatureUtil::Sign(System::String::Empty, System::String::Empty, nullptr, signOptions);
+    }))(), System::ArgumentException);
 }
 
 namespace gtest_test
@@ -336,7 +332,7 @@ TEST_F(ExDigitalSignatureUtil, NoArgumentsForSing)
 
 void ExDigitalSignatureUtil::NoCertificateForSign()
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Digitally signed.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Digitally signed.docx"));
     System::String outputFileName = get_ArtifactsDir() + u"DigitalSignatureUtil.NoCertificateForSign.docx";
     
     auto signOptions = System::MakeObject<Aspose::Words::DigitalSignatures::SignOptions>();
@@ -344,10 +340,10 @@ void ExDigitalSignatureUtil::NoCertificateForSign()
     signOptions->set_SignTime(System::DateTime::get_Now());
     signOptions->set_DecryptionPassword(u"docPassword");
     
-    ASSERT_THROW(static_cast<std::function<void()>>([&doc, &outputFileName, &signOptions]() -> void
+    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&signOptions, &outputFileName, &doc]() -> void
     {
-        Aspose::Words::DigitalSignatures::DigitalSignatureUtil::Sign(doc->get_OriginalFileName(), outputFileName, nullptr, signOptions);
-    })(), System::ArgumentNullException);
+        DigitalSignatureUtil::Sign(doc->get_OriginalFileName(), outputFileName, nullptr, signOptions);
+    }))(), System::ArgumentNullException);
 }
 
 namespace gtest_test
@@ -367,13 +363,13 @@ void ExDigitalSignatureUtil::XmlDsig()
     //ExFor:SignOptions.XmlDsigLevel
     //ExFor:XmlDsigLevel
     //ExSummary:Shows how to sign document based on XML-DSig standard.
-    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> certificateHolder = Aspose::Words::DigitalSignatures::CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
+    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> certificateHolder = CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
     auto signOptions = System::MakeObject<Aspose::Words::DigitalSignatures::SignOptions>();
-    signOptions->set_XmlDsigLevel(Aspose::Words::DigitalSignatures::XmlDsigLevel::XAdEsEpes);
+    signOptions->set_XmlDsigLevel(XmlDsigLevel::XAdEsEpes);
     
     System::String inputFileName = get_MyDir() + u"Document.docx";
     System::String outputFileName = get_ArtifactsDir() + u"DigitalSignatureUtil.XmlDsig.docx";
-    Aspose::Words::DigitalSignatures::DigitalSignatureUtil::Sign(inputFileName, outputFileName, certificateHolder, signOptions);
+    DigitalSignatureUtil::Sign(inputFileName, outputFileName, certificateHolder, signOptions);
     //ExEnd:XmlDsig
 }
 
@@ -408,20 +404,20 @@ void ExDigitalSignatureUtil::SignDocumentWithOptions()
     signOptions->set_ColorDepth(24);
     
     System::ArrayPtr<uint8_t> certBytes = System::IO::File::ReadAllBytes(get_MyDir() + u"morzal.pfx");
-    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> cert = Aspose::Words::DigitalSignatures::CertificateHolder::Create(certBytes, u"aw");
-    Aspose::Words::DigitalSignatures::DigitalSignatureUtil::Sign(get_MyDir() + u"Digitally signed.docx", get_ArtifactsDir() + u"DigitalSignatureUtil.docx", cert, signOptions);
+    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> cert = CertificateHolder::Create(certBytes, u"aw");
+    DigitalSignatureUtil::Sign(get_MyDir() + u"Digitally signed.docx", get_ArtifactsDir() + u"DigitalSignatureUtil.docx", cert, signOptions);
     
-    auto signedDoc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"DigitalSignatureUtil.docx");
+    auto signedDoc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"DigitalSignatureUtil.docx"));
     
     System::SharedPtr<Aspose::Words::DigitalSignatures::DigitalSignature> signature = signedDoc->get_DigitalSignatures()->idx_get(0);
-    ASSERT_EQ(1, signedDoc->get_DigitalSignatures()->get_Count());
+    ASSERT_EQ(signedDoc->get_DigitalSignatures()->get_Count(), 1);
     ASSERT_TRUE(signature->get_IsValid());
-    ASSERT_EQ(u"10.0", signature->get_WindowsVersion());
-    ASSERT_EQ(u"16.0.19127", signature->get_ApplicationVersion());
-    ASSERT_EQ(u"16.0.19127/27", signature->get_OfficeVersion());
-    ASSERT_EQ(1024, signature->get_HorizontalResolution());
-    ASSERT_EQ(768, signature->get_VerticalResolution());
-    ASSERT_EQ(24, signature->get_ColorDepth());
+    ASSERT_EQ(signature->get_WindowsVersion(), u"10.0");
+    ASSERT_EQ(signature->get_ApplicationVersion(), u"16.0.19127");
+    ASSERT_EQ(signature->get_OfficeVersion(), u"16.0.19127/27");
+    ASSERT_EQ(signature->get_HorizontalResolution(), 1024);
+    ASSERT_EQ(signature->get_VerticalResolution(), 768);
+    ASSERT_EQ(signature->get_ColorDepth(), 24);
     //ExEnd:SignDocumentWithOptions
 }
 
@@ -431,6 +427,57 @@ namespace gtest_test
 TEST_F(ExDigitalSignatureUtil, SignDocumentWithOptions)
 {
     s_instance->SignDocumentWithOptions();
+}
+
+} // namespace gtest_test
+
+void ExDigitalSignatureUtil::SignDocumentWithTimestamping()
+{
+    //ExStart:SignDocumentWithTimestamping
+    //GistId:a6f77f12161f1577c687e4456007f964
+    //ExFor:DigitalSignatureUtil.Sign(String,String,CertificateHolder,SignOptions)
+    //ExFor:SignOptions.TimestampSettings
+    //ExFor:DigitalSignatureTimestampSettings
+    //ExFor:DigitalSignatureTimestampSettings.#ctor(String,String,String)
+    //ExFor:DigitalSignatureTimestampSettings.#ctor(String,String,String,TimeSpan)
+    //ExFor:DigitalSignatureTimestampSettings.Password
+    //ExFor:DigitalSignatureTimestampSettings.ServerUrl
+    //ExFor:DigitalSignatureTimestampSettings.Timeout
+    //ExFor:DigitalSignatureTimestampSettings.UserName
+    //ExFor:XmlDsigLevel
+    //ExSummary:Shows how to sign a document with timestamping using DigitalSignatureUtil.
+    auto signOptions = System::MakeObject<Aspose::Words::DigitalSignatures::SignOptions>();
+    signOptions->set_XmlDsigLevel(XmlDsigLevel::XAdEsT);
+    signOptions->set_TimestampSettings(System::MakeObject<Aspose::Words::DigitalSignatures::DigitalSignatureTimestampSettings>(u"https://freetsa.org/tsr", u"JohnDoe", u"MyPassword"));
+    
+    System::SharedPtr<Aspose::Words::DigitalSignatures::CertificateHolder> cert = CertificateHolder::Create(get_MyDir() + u"morzal.pfx", u"aw");
+    
+    DigitalSignatureUtil::Sign(get_MyDir() + u"Digitally signed.docx", get_ArtifactsDir() + u"DigitalSignatureUtil.Timestamped.docx", cert, signOptions);
+    
+    auto signedDoc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"DigitalSignatureUtil.Timestamped.docx"));
+    
+    ASSERT_EQ(signedDoc->get_DigitalSignatures()->get_Count(), 1);
+    ASSERT_TRUE(signedDoc->get_DigitalSignatures()->idx_get(0)->get_IsValid());
+    
+    // Verify timestamp settings are applied.
+    ASSERT_EQ(signOptions->get_TimestampSettings()->get_ServerUrl(), u"https://freetsa.org/tsr");
+    ASSERT_EQ(signOptions->get_TimestampSettings()->get_UserName(), u"JohnDoe");
+    ASSERT_EQ(signOptions->get_TimestampSettings()->get_Password(), u"MyPassword");
+    ASPOSE_ASSERT_EQ(signOptions->get_TimestampSettings()->get_Timeout().get_TotalSeconds(), 100.0);
+    
+    // Test with custom timeout.
+    signOptions->set_TimestampSettings(System::MakeObject<Aspose::Words::DigitalSignatures::DigitalSignatureTimestampSettings>(u"https://freetsa.org/tsr", u"JohnDoe", u"MyPassword", System::TimeSpan::FromMinutes(30)));
+    
+    ASPOSE_ASSERT_EQ(signOptions->get_TimestampSettings()->get_Timeout().get_TotalSeconds(), 1800.0);
+    //ExEnd:SignDocumentWithTimestamping
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExDigitalSignatureUtil, SignDocumentWithTimestamping)
+{
+    s_instance->SignDocumentWithTimestamping();
 }
 
 } // namespace gtest_test

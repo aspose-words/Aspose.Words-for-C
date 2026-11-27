@@ -1,14 +1,7 @@
-#pragma once
-// Copyright (c) 2001-2026 Aspose Pty Ltd. All Rights Reserved.
-// This file is part of Aspose.Words. The source code in this file
-// is only intended as a supplement to the documentation, and is provided
-// "as is", without warranty of any kind, either expressed or implied.
-//////////////////////////////////////////////////////////////////////////
+﻿#pragma once
 
 #include <system/string.h>
 #include <system/reflection/assembly.h>
-#include <mutex>
-#include <memory>
 #include <gtest/gtest.h>
 
 namespace Aspose {
@@ -74,6 +67,11 @@ public:
     void OneTimeSetUp();
     void SetUp();
     void OneTimeTearDown();
+    /// <summary>
+    /// Determine if environment is Linux.
+    /// </summary>
+    /// <returns>True if being executed on Linux, false otherwise.</returns>
+    static bool IsRunningOnLinux();
     static void SetUnlimitedLicense();
     /// <summary>
     /// Returns the code-base directory.

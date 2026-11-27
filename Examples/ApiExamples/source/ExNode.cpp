@@ -1,9 +1,4 @@
-// Copyright (c) 2001-2026 Aspose Pty Ltd. All Rights Reserved.
-// This file is part of Aspose.Words. The source code in this file
-// is only intended as a supplement to the documentation, and is provided
-// "as is", without warranty of any kind, either expressed or implied.
-//////////////////////////////////////////////////////////////////////////
-#include "ExNode.h"
+﻿#include "ExNode.h"
 
 #include <testing/test_predicates.h>
 #include <system/test_tools/test_tools.h>
@@ -11,10 +6,10 @@
 #include <system/object_ext.h>
 #include <system/linq/enumerable.h>
 #include <system/enumerator_adapter.h>
+#include <system/console.h>
 #include <system/collections/ienumerable.h>
 #include <system/array.h>
 #include <iostream>
-#include <gtest/gtest.h>
 #include <Aspose.Words.Cpp/Model/Text/RunCollection.h>
 #include <Aspose.Words.Cpp/Model/Text/Run.h>
 #include <Aspose.Words.Cpp/Model/Text/Range.h>
@@ -28,7 +23,6 @@
 #include <Aspose.Words.Cpp/Model/Tables/Row.h>
 #include <Aspose.Words.Cpp/Model/Tables/Cell.h>
 #include <Aspose.Words.Cpp/Model/Styles/StyleCollection.h>
-#include <Aspose.Words.Cpp/Model/Styles/Style.h>
 #include <Aspose.Words.Cpp/Model/Sections/Section.h>
 #include <Aspose.Words.Cpp/Model/Sections/Body.h>
 #include <Aspose.Words.Cpp/Model/Saving/HtmlSaveOptions.h>
@@ -58,13 +52,13 @@ RTTI_INFO_IMPL_HASH(718260281u, ::Aspose::Words::ApiExamples::ExNode::NodeChangi
 
 void ExNode::NodeChangingPrinter::NodeInserting(System::SharedPtr<Aspose::Words::NodeChangingArgs> args)
 {
-    ASSERT_EQ(Aspose::Words::NodeChangingAction::Insert, args->get_Action());
-    ASPOSE_ASSERT_EQ(nullptr, args->get_OldParent());
+    ASSERT_EQ(args->get_Action(), NodeChangingAction::Insert);
+    ASPOSE_ASSERT_EQ(args->get_OldParent(), nullptr);
 }
 
 void ExNode::NodeChangingPrinter::NodeInserted(System::SharedPtr<Aspose::Words::NodeChangingArgs> args)
 {
-    ASSERT_EQ(Aspose::Words::NodeChangingAction::Insert, args->get_Action());
+    ASSERT_EQ(args->get_Action(), NodeChangingAction::Insert);
     ASSERT_FALSE(System::TestTools::IsNull(args->get_NewParent()));
     
     std::cout << "Inserted node:" << std::endl;
@@ -81,12 +75,12 @@ void ExNode::NodeChangingPrinter::NodeInserted(System::SharedPtr<Aspose::Words::
 
 void ExNode::NodeChangingPrinter::NodeRemoving(System::SharedPtr<Aspose::Words::NodeChangingArgs> args)
 {
-    ASSERT_EQ(Aspose::Words::NodeChangingAction::Remove, args->get_Action());
+    ASSERT_EQ(args->get_Action(), NodeChangingAction::Remove);
 }
 
 void ExNode::NodeChangingPrinter::NodeRemoved(System::SharedPtr<Aspose::Words::NodeChangingArgs> args)
 {
-    ASSERT_EQ(Aspose::Words::NodeChangingAction::Remove, args->get_Action());
+    ASSERT_EQ(args->get_Action(), NodeChangingAction::Remove);
     ASSERT_TRUE(System::TestTools::IsNull(args->get_NewParent()));
     
     std::cout << System::String::Format(u"Removed node: {0} ({1})", args->get_Node()->get_NodeType(), System::ObjectExt::GetHashCode(args->get_Node())) << std::endl;
@@ -99,7 +93,7 @@ void ExNode::TraverseAllNodes(System::SharedPtr<Aspose::Words::CompositeNode> pa
 {
     for (System::SharedPtr<Aspose::Words::Node> childNode = parentNode->get_FirstChild(); childNode != nullptr; childNode = childNode->get_NextSibling())
     {
-        std::cout << System::String::Format(u"{0}{1}", System::String(u'\t', depth), Aspose::Words::Node::NodeTypeToString(childNode->get_NodeType()));
+        std::cout << System::String::Format(u"{0}{1}", System::String(u'\t', depth), Node::NodeTypeToString(childNode->get_NodeType()));
         
         // Recurse into the node if it is a composite node. Otherwise, print its contents if it is an inline node.
         if (childNode->get_IsComposite())
@@ -143,12 +137,11 @@ void ExNode::MapDocument(System::SharedPtr<System::Xml::XPath::XPathNavigator> n
 
 void ExNode::TestNodeXPathNavigator(System::String navigatorResult, System::SharedPtr<Aspose::Words::Document> doc)
 {
-    for (auto&& run : System::IterateOver(doc->GetChildNodes(Aspose::Words::NodeType::Run, true)->ToArray()->LINQ_OfType<System::SharedPtr<Aspose::Words::Run> >()))
+    for (auto&& run : System::IterateOver(doc->GetChildNodes(NodeType::Run, true)->ToArray()->LINQ_OfType<System::SharedPtr<Aspose::Words::Run>>()))
     {
         ASSERT_TRUE(navigatorResult.Contains(run->GetText().Trim()));
     }
 }
-
 
 namespace gtest_test
 {
@@ -196,13 +189,13 @@ void ExNode::CloneCompositeNode()
     System::SharedPtr<Aspose::Words::Node> cloneWithChildren = System::ExplicitCast<Aspose::Words::Node>(para)->Clone(true);
     
     ASSERT_TRUE((System::ExplicitCast<Aspose::Words::CompositeNode>(cloneWithChildren))->get_HasChildNodes());
-    ASSERT_EQ(u"Hello world!", cloneWithChildren->GetText().Trim());
+    ASSERT_EQ(cloneWithChildren->GetText().Trim(), u"Hello world!");
     
     // 2 -  Create a clone of a node just by itself without any children.
     System::SharedPtr<Aspose::Words::Node> cloneWithoutChildren = System::ExplicitCast<Aspose::Words::Node>(para)->Clone(false);
     
     ASSERT_FALSE((System::ExplicitCast<Aspose::Words::CompositeNode>(cloneWithoutChildren))->get_HasChildNodes());
-    ASSERT_EQ(System::String::Empty, cloneWithoutChildren->GetText().Trim());
+    ASSERT_EQ(cloneWithoutChildren->GetText().Trim(), System::String::Empty);
     //ExEnd
 }
 
@@ -230,10 +223,10 @@ void ExNode::GetParentNode()
     
     // The paragraph is the parent node of the run node. We can trace this lineage
     // all the way to the document node, which is the root of the document's node tree.
-    ASPOSE_ASSERT_EQ(para, run->get_ParentNode());
-    ASPOSE_ASSERT_EQ(doc->get_FirstSection()->get_Body(), para->get_ParentNode());
-    ASPOSE_ASSERT_EQ(doc->get_FirstSection(), doc->get_FirstSection()->get_Body()->get_ParentNode());
-    ASPOSE_ASSERT_EQ(doc, doc->get_FirstSection()->get_ParentNode());
+    ASPOSE_ASSERT_EQ(run->get_ParentNode(), para);
+    ASPOSE_ASSERT_EQ(para->get_ParentNode(), doc->get_FirstSection()->get_Body());
+    ASPOSE_ASSERT_EQ(doc->get_FirstSection()->get_Body()->get_ParentNode(), doc->get_FirstSection());
+    ASPOSE_ASSERT_EQ(doc->get_FirstSection()->get_ParentNode(), doc);
     //ExEnd
 }
 
@@ -264,8 +257,8 @@ void ExNode::OwnerDocument()
     // we can attach it as a child only if both nodes have the same owner document.
     // The owner document is the document we passed to the node's constructor.
     // We have not attached this paragraph to the document, so the document does not contain its text.
-    ASPOSE_ASSERT_EQ(para->get_Document(), doc);
-    ASSERT_EQ(System::String::Empty, doc->GetText().Trim());
+    ASPOSE_ASSERT_EQ(doc, para->get_Document());
+    ASSERT_EQ(doc->GetText().Trim(), System::String::Empty);
     
     // Since the document owns this paragraph, we can apply one of its styles to the paragraph's contents.
     para->get_ParagraphFormat()->set_Style(doc->get_Styles()->idx_get(u"Heading 1"));
@@ -273,11 +266,11 @@ void ExNode::OwnerDocument()
     // Add this node to the document, and then verify its contents.
     doc->get_FirstSection()->get_Body()->AppendChild<System::SharedPtr<Aspose::Words::Paragraph>>(para);
     
-    ASPOSE_ASSERT_EQ(doc->get_FirstSection()->get_Body(), para->get_ParentNode());
-    ASSERT_EQ(u"Hello world!", doc->GetText().Trim());
+    ASPOSE_ASSERT_EQ(para->get_ParentNode(), doc->get_FirstSection()->get_Body());
+    ASSERT_EQ(doc->GetText().Trim(), u"Hello world!");
     //ExEnd
     
-    ASPOSE_ASSERT_EQ(doc, para->get_Document());
+    ASPOSE_ASSERT_EQ(para->get_Document(), doc);
     ASSERT_FALSE(System::TestTools::IsNull(para->get_ParentNode()));
 }
 
@@ -306,51 +299,49 @@ void ExNode::ChildNodesEnumerate()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     
     // Add two runs and one shape as child nodes to the first paragraph of this document.
-    auto paragraph = System::ExplicitCast<Aspose::Words::Paragraph>(doc->GetChild(Aspose::Words::NodeType::Paragraph, 0, true));
+    auto paragraph = System::ExplicitCast<Aspose::Words::Paragraph>(doc->GetChild(NodeType::Paragraph, 0, true));
     paragraph->AppendChild<System::SharedPtr<Aspose::Words::Run>>(System::MakeObject<Aspose::Words::Run>(doc, u"Hello world! "));
     
-    auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, Aspose::Words::Drawing::ShapeType::Rectangle);
+    auto shape = System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Rectangle);
     shape->set_Width(200);
     shape->set_Height(200);
     // Note that the 'CustomNodeId' is not saved to an output file and exists only during the node lifetime.
     shape->set_CustomNodeId(100);
-    shape->set_WrapType(Aspose::Words::Drawing::WrapType::Inline);
+    shape->set_WrapType(WrapType::Inline);
     paragraph->AppendChild<System::SharedPtr<Aspose::Words::Drawing::Shape>>(shape);
     
     paragraph->AppendChild<System::SharedPtr<Aspose::Words::Run>>(System::MakeObject<Aspose::Words::Run>(doc, u"Hello again!"));
     
     // Iterate through the paragraph's collection of immediate children,
     // and print any runs or shapes that we find within.
-    System::SharedPtr<Aspose::Words::NodeCollection> children = paragraph->GetChildNodes(Aspose::Words::NodeType::Any, false);
+    System::SharedPtr<Aspose::Words::NodeCollection> children = paragraph->GetChildNodes(NodeType::Any, false);
     
-    ASSERT_EQ(3, paragraph->GetChildNodes(Aspose::Words::NodeType::Any, false)->get_Count());
+    ASSERT_EQ(paragraph->GetChildNodes(NodeType::Any, false)->get_Count(), 3);
     
     for (auto&& child : System::IterateOver(children))
     {
         switch (child->get_NodeType())
         {
-            case Aspose::Words::NodeType::Run:
+            case NodeType::Run:
                 std::cout << "Run contents:" << std::endl;
                 std::cout << System::String::Format(u"\t\"{0}\"", child->GetText().Trim()) << std::endl;
                 break;
-            
-            case Aspose::Words::NodeType::Shape:
+            case NodeType::Shape:
             {
                 auto childShape = System::ExplicitCast<Aspose::Words::Drawing::Shape>(child);
                 std::cout << "Shape:" << std::endl;
                 std::cout << System::String::Format(u"\t{0}, {1}x{2}", childShape->get_ShapeType(), childShape->get_Width(), childShape->get_Height()) << std::endl;
-                ASSERT_EQ(100, shape->get_CustomNodeId());
+                ASSERT_EQ(shape->get_CustomNodeId(), 100);
                 break;
             }
-            
             default:
                 break;
         }
     }
     //ExEnd
     
-    ASSERT_EQ(Aspose::Words::NodeType::Run, paragraph->GetChild(Aspose::Words::NodeType::Run, 0, true)->get_NodeType());
-    ASSERT_EQ(u"Hello world! Hello again!", doc->GetText().Trim());
+    ASSERT_EQ(paragraph->GetChild(NodeType::Run, 0, true)->get_NodeType(), NodeType::Run);
+    ASSERT_EQ(doc->GetText().Trim(), u"Hello world! Hello again!");
 }
 
 namespace gtest_test
@@ -365,7 +356,7 @@ TEST_F(ExNode, ChildNodesEnumerate)
 
 void ExNode::RecurseChildren()
 {
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Paragraphs.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Paragraphs.docx"));
     
     // Any node that can contain child nodes, such as the document itself, is composite.
     ASSERT_TRUE(doc->get_IsComposite());
@@ -392,9 +383,9 @@ void ExNode::RemoveNodes()
     //ExFor:Node.NodeType
     //ExFor:Node.Remove
     //ExSummary:Shows how to remove all child nodes of a specific type from a composite node.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Tables.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Tables.docx"));
     
-    ASSERT_EQ(2, doc->GetChildNodes(Aspose::Words::NodeType::Table, true)->get_Count());
+    ASSERT_EQ(doc->GetChildNodes(NodeType::Table, true)->get_Count(), 2);
     
     System::SharedPtr<Aspose::Words::Node> curNode = doc->get_FirstSection()->get_Body()->get_FirstChild();
     
@@ -405,7 +396,7 @@ void ExNode::RemoveNodes()
         
         // A section body can contain Paragraph and Table nodes.
         // If the node is a Table, remove it from the parent.
-        if (curNode->get_NodeType() == Aspose::Words::NodeType::Table)
+        if (curNode->get_NodeType() == NodeType::Table)
         {
             curNode->Remove();
         }
@@ -413,7 +404,7 @@ void ExNode::RemoveNodes()
         curNode = nextNode;
     }
     
-    ASSERT_EQ(0, doc->GetChildNodes(Aspose::Words::NodeType::Table, true)->get_Count());
+    ASSERT_EQ(doc->GetChildNodes(NodeType::Table, true)->get_Count(), 0);
     //ExEnd
 }
 
@@ -435,15 +426,15 @@ void ExNode::EnumNextSibling()
     //ExFor:Node.NodeTypeToString
     //ExFor:Node.NodeType
     //ExSummary:Shows how to use a node's NextSibling property to enumerate through its immediate children.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Paragraphs.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Paragraphs.docx"));
     
     for (System::SharedPtr<Aspose::Words::Node> node = doc->get_FirstSection()->get_Body()->get_FirstChild(); node != nullptr; node = node->get_NextSibling())
     {
         std::cout << std::endl;
-        std::cout << System::String::Format(u"Node type: {0}", Aspose::Words::Node::NodeTypeToString(node->get_NodeType())) << std::endl;
+        std::cout << System::String::Format(u"Node type: {0}", Node::NodeTypeToString(node->get_NodeType())) << std::endl;
         
         System::String contents = node->GetText().Trim();
-        std::cout << (contents == System::String::Empty ? u"This node contains no text" : System::String::Format(u"Contents: \"{0}\"", node->GetText().Trim())) << std::endl;
+        std::cout << (contents == System::String::Empty ? System::String(u"This node contains no text") : System::String::Format(u"Contents: \"{0}\"", node->GetText().Trim())) << std::endl;
     }
     //ExEnd
 }
@@ -467,29 +458,21 @@ void ExNode::TypedAccess()
     //ExFor:Table.LastRow
     //ExFor:TableCollection
     //ExSummary:Shows how to remove the first and last rows of all tables in a document.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Tables.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Tables.docx"));
     
     System::SharedPtr<Aspose::Words::Tables::TableCollection> tables = doc->get_FirstSection()->get_Body()->get_Tables();
     
-    ASSERT_EQ(5, tables->idx_get(0)->get_Rows()->get_Count());
-    ASSERT_EQ(4, tables->idx_get(1)->get_Rows()->get_Count());
+    ASSERT_EQ(tables->idx_get(0)->get_Rows()->get_Count(), 5);
+    ASSERT_EQ(tables->idx_get(1)->get_Rows()->get_Count(), 4);
     
-    for (auto&& table : System::IterateOver(tables->LINQ_OfType<System::SharedPtr<Aspose::Words::Tables::Table> >()))
+    for (auto&& table : System::IterateOver(tables->LINQ_OfType<System::SharedPtr<Aspose::Words::Tables::Table>>()))
     {
-        System::SharedPtr<Aspose::Words::Tables::Row> condExpression = table->get_FirstRow();
-        if (condExpression != nullptr)
-        {
-            condExpression->Remove();
-        }
-        System::SharedPtr<Aspose::Words::Tables::Row> condExpression2 = table->get_LastRow();
-        if (condExpression2 != nullptr)
-        {
-            condExpression2->Remove();
-        }
+        System::SafeInvoke(table->get_FirstRow(), [&](auto&& expr){return expr->Remove();});
+        System::SafeInvoke(table->get_LastRow(), [&](auto&& expr){return expr->Remove();});
     }
     
-    ASSERT_EQ(3, tables->idx_get(0)->get_Rows()->get_Count());
-    ASSERT_EQ(2, tables->idx_get(1)->get_Rows()->get_Count());
+    ASSERT_EQ(tables->idx_get(0)->get_Rows()->get_Count(), 3);
+    ASSERT_EQ(tables->idx_get(1)->get_Rows()->get_Count(), 2);
     //ExEnd
 }
 
@@ -514,7 +497,7 @@ void ExNode::RemoveChild()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     builder->Writeln(u"Section 1 text.");
-    builder->InsertBreak(Aspose::Words::BreakType::SectionBreakContinuous);
+    builder->InsertBreak(BreakType::SectionBreakContinuous);
     builder->Writeln(u"Section 2 text.");
     
     // Both sections are siblings of each other.
@@ -528,7 +511,7 @@ void ExNode::RemoveChild()
     }
     
     // The section we removed was the first one, leaving the document with only the second.
-    ASSERT_EQ(u"Section 2 text.", doc->GetText().Trim());
+    ASSERT_EQ(doc->GetText().Trim(), u"Section 2 text.");
     //ExEnd
 }
 
@@ -567,13 +550,13 @@ void ExNode::RemoveSmartTagsFromCompositeNode()
     //ExStart
     //ExFor:CompositeNode.RemoveSmartTags
     //ExSummary:Removes all smart tags from descendant nodes of a composite node.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Smart tags.doc");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Smart tags.doc"));
     
-    ASSERT_EQ(8, doc->GetChildNodes(Aspose::Words::NodeType::SmartTag, true)->get_Count());
+    ASSERT_EQ(doc->GetChildNodes(NodeType::SmartTag, true)->get_Count(), 8);
     
     doc->RemoveSmartTags();
     
-    ASSERT_EQ(0, doc->GetChildNodes(Aspose::Words::NodeType::SmartTag, true)->get_Count());
+    ASSERT_EQ(doc->GetChildNodes(NodeType::SmartTag, true)->get_Count(), 0);
     //ExEnd
 }
 
@@ -592,12 +575,12 @@ void ExNode::GetIndexOfNode()
     //ExStart
     //ExFor:CompositeNode.IndexOf
     //ExSummary:Shows how to get the index of a given child node from its parent.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Rendering.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Rendering.docx"));
     
     System::SharedPtr<Aspose::Words::Body> body = doc->get_FirstSection()->get_Body();
     
     // Retrieve the index of the last paragraph in the body of the first section.
-    ASSERT_EQ(24, body->GetChildNodes(Aspose::Words::NodeType::Any, false)->IndexOf(body->get_LastParagraph()));
+    ASSERT_EQ(body->GetChildNodes(NodeType::Any, false)->IndexOf(body->get_LastParagraph()), 24);
     //ExEnd
 }
 
@@ -617,19 +600,19 @@ void ExNode::ConvertNodeToHtmlWithDefaultOptions()
     //ExFor:Node.ToString(SaveFormat)
     //ExFor:Node.ToString(SaveOptions)
     //ExSummary:Exports the content of a node to String in HTML format.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Document.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Document.docx"));
     
     System::SharedPtr<Aspose::Words::Node> node = doc->get_LastSection()->get_Body()->get_LastParagraph();
     
     // When we call the ToString method using the html SaveFormat overload,
     // it converts the node's contents to their raw html representation.
-    ASSERT_EQ(System::String(u"<p style=\"margin-top:0pt; margin-bottom:8pt; line-height:108%; font-size:12pt\">") + u"<span style=\"font-family:'Times New Roman'\">Hello World!</span>" + u"</p>", node->ToString(Aspose::Words::SaveFormat::Html));
+    ASSERT_EQ(node->ToString(SaveFormat::Html), System::String(u"<p style=\"margin-top:0pt; margin-bottom:8pt; line-height:108%; font-size:12pt\">") + u"<span style=\"font-family:'Times New Roman'\">Hello World!</span>" + u"</p>");
     
     // We can also modify the result of this conversion using a SaveOptions object.
     auto saveOptions = System::MakeObject<Aspose::Words::Saving::HtmlSaveOptions>();
     saveOptions->set_ExportRelativeFontSize(true);
     
-    ASSERT_EQ(System::String(u"<p style=\"margin-top:0pt; margin-bottom:8pt; line-height:108%\">") + u"<span style=\"font-family:'Times New Roman'\">Hello World!</span>" + u"</p>", node->ToString(saveOptions));
+    ASSERT_EQ(node->ToString(saveOptions), System::String(u"<p style=\"margin-top:0pt; margin-bottom:8pt; line-height:108%\">") + u"<span style=\"font-family:'Times New Roman'\">Hello World!</span>" + u"</p>");
     //ExEnd
 }
 
@@ -648,11 +631,11 @@ void ExNode::TypedNodeCollectionToArray()
     //ExStart
     //ExFor:ParagraphCollection.ToArray
     //ExSummary:Shows how to create an array from a NodeCollection.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Paragraphs.docx");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Paragraphs.docx"));
     
     System::ArrayPtr<System::SharedPtr<Aspose::Words::Paragraph>> paras = doc->get_FirstSection()->get_Body()->get_Paragraphs()->ToArray();
     
-    ASSERT_EQ(22, paras->get_Length());
+    ASSERT_EQ(paras->get_Length(), 22);
     //ExEnd
 }
 
@@ -687,7 +670,6 @@ void ExNode::NodeEnumerationHotRemove()
             para->Remove();
         }
     }
-    
     
     ASSERT_FALSE(doc->GetText().Contains(u"The third paragraph"));
     //ExEnd
@@ -750,20 +732,20 @@ void ExNode::NodeCollection()
     // which then appears in the parent Paragraph's RunCollection.
     System::SharedPtr<Aspose::Words::RunCollection> runs = doc->get_FirstSection()->get_Body()->get_FirstParagraph()->get_Runs();
     
-    ASSERT_EQ(2, runs->get_Count());
+    ASSERT_EQ(runs->get_Count(), 2);
     
     // We can also insert a node into the RunCollection manually.
     auto newRun = System::MakeObject<Aspose::Words::Run>(doc, u"Run 3. ");
     runs->Insert(3, newRun);
     
     ASSERT_TRUE(runs->Contains(newRun));
-    ASSERT_EQ(u"Run 1. Run 2. Run 3.", doc->GetText().Trim());
+    ASSERT_EQ(doc->GetText().Trim(), u"Run 1. Run 2. Run 3.");
     
     // Access individual runs and remove them to remove their text from the document.
     System::SharedPtr<Aspose::Words::Run> run = runs->idx_get(1);
     runs->Remove(run);
     
-    ASSERT_EQ(u"Run 1. Run 3.", doc->GetText().Trim());
+    ASSERT_EQ(doc->GetText().Trim(), u"Run 1. Run 3.");
     ASSERT_FALSE(System::TestTools::IsNull(run));
     ASSERT_FALSE(runs->Contains(run));
     //ExEnd

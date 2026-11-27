@@ -1,9 +1,4 @@
-// Copyright (c) 2001-2026 Aspose Pty Ltd. All Rights Reserved.
-// This file is part of Aspose.Words. The source code in this file
-// is only intended as a supplement to the documentation, and is provided
-// "as is", without warranty of any kind, either expressed or implied.
-//////////////////////////////////////////////////////////////////////////
-#include "ExBookmarks.h"
+﻿#include "ExBookmarks.h"
 
 #include <testing/test_predicates.h>
 #include <system/test_tools/test_tools.h>
@@ -12,11 +7,9 @@
 #include <system/linq/enumerable.h>
 #include <system/func.h>
 #include <system/enumerator_adapter.h>
-#include <system/details/dispose_guard.h>
+#include <system/console.h>
 #include <system/collections/ienumerator.h>
-#include <system/array.h>
 #include <iostream>
-#include <gtest/gtest.h>
 #include <functional>
 #include <Aspose.Words.Cpp/Model/Text/Range.h>
 #include <Aspose.Words.Cpp/Model/Text/ControlChar.h>
@@ -45,13 +38,13 @@ RTTI_INFO_IMPL_HASH(701186921u, ::Aspose::Words::ApiExamples::ExBookmarks::Bookm
 Aspose::Words::VisitorAction ExBookmarks::BookmarkInfoPrinter::VisitBookmarkStart(System::SharedPtr<Aspose::Words::BookmarkStart> bookmarkStart)
 {
     std::cout << System::String::Format(u"BookmarkStart name: \"{0}\", Contents: \"{1}\"", bookmarkStart->get_Name(), bookmarkStart->get_Bookmark()->get_Text()) << std::endl;
-    return Aspose::Words::VisitorAction::Continue;
+    return VisitorAction::Continue;
 }
 
 Aspose::Words::VisitorAction ExBookmarks::BookmarkInfoPrinter::VisitBookmarkEnd(System::SharedPtr<Aspose::Words::BookmarkEnd> bookmarkEnd)
 {
     std::cout << System::String::Format(u"BookmarkEnd name: \"{0}\"", bookmarkEnd->get_Name()) << std::endl;
-    return Aspose::Words::VisitorAction::Continue;
+    return VisitorAction::Continue;
 }
 
 
@@ -98,7 +91,6 @@ void ExBookmarks::PrintAllBookmarkInfo(System::SharedPtr<Aspose::Words::Bookmark
     }
 }
 
-
 namespace gtest_test
 {
 
@@ -139,7 +131,7 @@ void ExBookmarks::Insert()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // A valid bookmark has a name, a BookmarkStart, and a BookmarkEnd node.
-    // Any whitespace in the names of bookmarks will be converted to underscores if we open the saved document with Microsoft Word. 
+    // Any whitespace in the names of bookmarks will be converted to underscores if we open the saved document with Microsoft Word.
     // If we highlight the bookmark's name in Microsoft Word via Insert -> Links -> Bookmark, and press "Go To",
     // the cursor will jump to the text enclosed between the BookmarkStart and BookmarkEnd nodes.
     builder->StartBookmark(u"My Bookmark");
@@ -147,14 +139,14 @@ void ExBookmarks::Insert()
     builder->EndBookmark(u"My Bookmark");
     
     // Bookmarks are stored in this collection.
-    ASSERT_EQ(u"My Bookmark", doc->get_Range()->get_Bookmarks()->idx_get(0)->get_Name());
+    ASSERT_EQ(doc->get_Range()->get_Bookmarks()->idx_get(0)->get_Name(), u"My Bookmark");
     
     doc->Save(get_ArtifactsDir() + u"Bookmarks.Insert.docx");
     //ExEnd
     
-    doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"Bookmarks.Insert.docx");
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Bookmarks.Insert.docx"));
     
-    ASSERT_EQ(u"My Bookmark", doc->get_Range()->get_Bookmarks()->idx_get(0)->get_Name());
+    ASSERT_EQ(doc->get_Range()->get_Bookmarks()->idx_get(0)->get_Name(), u"My Bookmark");
 }
 
 namespace gtest_test
@@ -172,7 +164,7 @@ void ExBookmarks::CreateUpdateAndPrintBookmarks()
     // Create a document with three bookmarks, then use a custom document visitor implementation to print their contents.
     System::SharedPtr<Aspose::Words::Document> doc = CreateDocumentWithBookmarks(3);
     System::SharedPtr<Aspose::Words::BookmarkCollection> bookmarks = doc->get_Range()->get_Bookmarks();
-    ASSERT_EQ(3, bookmarks->get_Count());
+    ASSERT_EQ(bookmarks->get_Count(), 3);
     //ExSkip
     
     PrintAllBookmarkInfo(bookmarks);
@@ -202,37 +194,37 @@ void ExBookmarks::TableColumnBookmarks()
     //ExFor:Bookmark.FirstColumn
     //ExFor:Bookmark.LastColumn
     //ExSummary:Shows how to get information about table column bookmarks.
-    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"Table column bookmarks.doc");
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Table column bookmarks.doc"));
     
     for (auto&& bookmark : System::IterateOver(doc->get_Range()->get_Bookmarks()))
     {
         // If a bookmark encloses columns of a table, it is a table column bookmark, and its IsColumn flag set to true.
-        std::cout << System::String::Format(u"Bookmark: {0}{1}", bookmark->get_Name(), (bookmark->get_IsColumn() ? System::String(u" (Column)") : System::String(u""))) << std::endl;
+        std::cout << System::String::Format(u"Bookmark: {0}{1}", bookmark->get_Name(), bookmark->get_IsColumn() ? System::String(u" (Column)") : System::String(u"")) << std::endl;
         if (bookmark->get_IsColumn())
         {
-            auto row = System::AsCast<Aspose::Words::Tables::Row>(bookmark->get_BookmarkStart()->GetAncestor(Aspose::Words::NodeType::Row));
+            auto row = System::AsCast<Aspose::Words::Tables::Row>(bookmark->get_BookmarkStart()->GetAncestor(NodeType::Row));
             if (row != nullptr && bookmark->get_FirstColumn() < row->get_Cells()->get_Count())
             {
                 // Print the contents of the first and last columns enclosed by the bookmark.
-                std::cout << row->get_Cells()->idx_get(bookmark->get_FirstColumn())->GetText().TrimEnd(System::MakeArray<char16_t>({Aspose::Words::ControlChar::CellChar})) << std::endl;
-                std::cout << row->get_Cells()->idx_get(bookmark->get_LastColumn())->GetText().TrimEnd(System::MakeArray<char16_t>({Aspose::Words::ControlChar::CellChar})) << std::endl;
+                std::cout << row->get_Cells()->idx_get(bookmark->get_FirstColumn())->GetText().TrimEnd(ControlChar::CellChar) << std::endl;
+                std::cout << row->get_Cells()->idx_get(bookmark->get_LastColumn())->GetText().TrimEnd(ControlChar::CellChar) << std::endl;
             }
         }
     }
     //ExEnd
     
-    doc = Aspose::Words::ApiExamples::DocumentHelper::SaveOpen(doc);
+    doc = DocumentHelper::SaveOpen(doc);
     
     System::SharedPtr<Aspose::Words::Bookmark> firstTableColumnBookmark = doc->get_Range()->get_Bookmarks()->idx_get(u"FirstTableColumnBookmark");
     System::SharedPtr<Aspose::Words::Bookmark> secondTableColumnBookmark = doc->get_Range()->get_Bookmarks()->idx_get(u"SecondTableColumnBookmark");
     
     ASSERT_TRUE(firstTableColumnBookmark->get_IsColumn());
-    ASSERT_EQ(1, firstTableColumnBookmark->get_FirstColumn());
-    ASSERT_EQ(3, firstTableColumnBookmark->get_LastColumn());
+    ASSERT_EQ(firstTableColumnBookmark->get_FirstColumn(), 1);
+    ASSERT_EQ(firstTableColumnBookmark->get_LastColumn(), 3);
     
     ASSERT_TRUE(secondTableColumnBookmark->get_IsColumn());
-    ASSERT_EQ(0, secondTableColumnBookmark->get_FirstColumn());
-    ASSERT_EQ(3, secondTableColumnBookmark->get_LastColumn());
+    ASSERT_EQ(secondTableColumnBookmark->get_FirstColumn(), 0);
+    ASSERT_EQ(secondTableColumnBookmark->get_LastColumn(), 3);
 }
 
 namespace gtest_test
@@ -266,13 +258,13 @@ void ExBookmarks::Remove()
         builder->StartBookmark(bookmarkName);
         builder->Write(System::String::Format(u"Text inside {0}.", bookmarkName));
         builder->EndBookmark(bookmarkName);
-        builder->InsertBreak(Aspose::Words::BreakType::ParagraphBreak);
+        builder->InsertBreak(BreakType::ParagraphBreak);
     }
     
     // This collection stores bookmarks.
     System::SharedPtr<Aspose::Words::BookmarkCollection> bookmarks = doc->get_Range()->get_Bookmarks();
     
-    ASSERT_EQ(5, bookmarks->get_Count());
+    ASSERT_EQ(bookmarks->get_Count(), 5);
     
     // There are several ways of removing bookmarks.
     // 1 -  Calling the bookmark's Remove method:
@@ -312,8 +304,8 @@ void ExBookmarks::Remove()
     bookmarks->Clear();
     
     // The text that was inside the bookmarks is still present in the document.
-    ASSERT_EQ(0, bookmarks->get_Count());
-    ASSERT_EQ(System::String(u"Text inside MyBookmark_1.\r") + u"Text inside MyBookmark_2.\r" + u"Text inside MyBookmark_3.\r" + u"Text inside MyBookmark_4.\r" + u"Text inside MyBookmark_5.", doc->GetText().Trim());
+    ASSERT_EQ(bookmarks->get_Count(), 0);
+    ASSERT_EQ(doc->GetText().Trim(), System::String(u"Text inside MyBookmark_1.\r") + u"Text inside MyBookmark_2.\r" + u"Text inside MyBookmark_3.\r" + u"Text inside MyBookmark_4.\r" + u"Text inside MyBookmark_5.");
     //ExEnd
 }
 

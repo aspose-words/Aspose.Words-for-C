@@ -1,9 +1,4 @@
-// Copyright (c) 2001-2026 Aspose Pty Ltd. All Rights Reserved.
-// This file is part of Aspose.Words. The source code in this file
-// is only intended as a supplement to the documentation, and is provided
-// "as is", without warranty of any kind, either expressed or implied.
-//////////////////////////////////////////////////////////////////////////
-#include "TestUtil.h"
+﻿#include "TestUtil.h"
 
 #include <testing/test_predicates.h>
 #include <system/text/string_builder.h>
@@ -21,8 +16,6 @@
 #include <system/io/binary_reader.h>
 #include <system/exceptions.h>
 #include <system/environment.h>
-#include <system/enum_helpers.h>
-#include <system/details/dispose_guard.h>
 #include <gtest/gtest.h>
 #include <drawing/rectangle.h>
 #include <drawing/imaging/metafile_header.h>
@@ -30,7 +23,6 @@
 #include <drawing/image.h>
 #include <drawing/color.h>
 #include <drawing/bitmap.h>
-#include <cstdint>
 #include <Aspose.Words.Cpp/Model/Text/ControlChar.h>
 #include <Aspose.Words.Cpp/Model/Nodes/NodeType.h>
 #include <Aspose.Words.Cpp/Model/Nodes/NodeCollection.h>
@@ -44,8 +36,6 @@
 
 using namespace Aspose::Words::Drawing;
 using namespace Aspose::Words::Fields;
-using namespace Aspose::Words::Lists;
-using namespace Aspose::Words::Notes;
 namespace Aspose {
 
 namespace Words {
@@ -65,28 +55,28 @@ void TestUtil::VerifyImage(int32_t expectedWidth, int32_t expectedHeight, System
         {
             auto metafile = System::MakeObject<System::Drawing::Imaging::Metafile>(filename);
             System::Drawing::Rectangle bounds = metafile->GetMetafileHeader()->get_Bounds();
-            ASSERT_NEAR(expectedWidth, bounds.get_Width(), 1);
-            ASSERT_NEAR(expectedHeight, bounds.get_Height(), 1);
+            ASSERT_NEAR(bounds.get_Width(), expectedWidth, 1);
+            ASSERT_NEAR(bounds.get_Height(), expectedHeight, 1);
         }
     }
     else if (ext == u".emf")
     {
         System::SharedPtr<System::Collections::Generic::Dictionary<System::String, int32_t>> emfDimensions = GetEmfDimensions(filename);
-        ASSERT_NEAR(expectedWidth, emfDimensions->idx_get(u"width"), 1);
-        ASSERT_NEAR(expectedHeight, emfDimensions->idx_get(u"height"), 1);
+        ASSERT_NEAR(emfDimensions->idx_get(u"width"), expectedWidth, 1);
+        ASSERT_NEAR(emfDimensions->idx_get(u"height"), expectedHeight, 1);
     }
     else if (ext == u".wmf")
     {
         System::SharedPtr<System::Collections::Generic::Dictionary<System::String, int32_t>> wmfDimensions = GetWmfDimensions(filename);
-        ASSERT_NEAR(expectedWidth, wmfDimensions->idx_get(u"width"), 1);
-        ASSERT_NEAR(expectedHeight, wmfDimensions->idx_get(u"height"), 1);
+        ASSERT_NEAR(wmfDimensions->idx_get(u"width"), expectedWidth, 1);
+        ASSERT_NEAR(wmfDimensions->idx_get(u"height"), expectedHeight, 1);
     }
     else
     {
         {
             auto image = System::Drawing::Image::FromFile(filename);
-            ASSERT_NEAR(expectedWidth, image->get_Width(), 1);
-            ASSERT_NEAR(expectedHeight, image->get_Height(), 1);
+            ASSERT_NEAR(image->get_Width(), expectedWidth, 1);
+            ASSERT_NEAR(image->get_Height(), expectedHeight, 1);
         }
     }
 }
@@ -106,7 +96,7 @@ System::SharedPtr<System::Collections::Generic::Dictionary<System::String, int32
             int32_t right = reader->ReadInt32();
             int32_t bottom = reader->ReadInt32();
             
-            System::SharedPtr<System::Collections::Generic::Dictionary<System::String, int32_t>> emfDimensions = System::MakeObject<System::Collections::Generic::Dictionary<System::String, int32_t>>();
+            auto emfDimensions = System::MakeObject<System::Collections::Generic::Dictionary<System::String, int32_t>>();
             emfDimensions->Add(u"width", right - left);
             emfDimensions->Add(u"height", bottom - top);
             
@@ -137,7 +127,7 @@ System::SharedPtr<System::Collections::Generic::Dictionary<System::String, int32
             int32_t width = (int32_t)((right - left) / unitsPerInch * 96);
             int32_t height = (int32_t)((bottom - top) / unitsPerInch * 96);
             
-            System::SharedPtr<System::Collections::Generic::Dictionary<System::String, int32_t>> wmfDimensions = System::MakeObject<System::Collections::Generic::Dictionary<System::String, int32_t>>();
+            auto wmfDimensions = System::MakeObject<System::Collections::Generic::Dictionary<System::String, int32_t>>();
             wmfDimensions->Add(u"width", width);
             wmfDimensions->Add(u"height", height);
             
@@ -160,7 +150,7 @@ void TestUtil::ImageContainsTransparency(System::String filename)
                     if (pixel.get_A() != 255)
                     {
                         return;
-                    }
+                    }// Transparency found.
                     // Transparency found.
                 }
             }
@@ -175,7 +165,8 @@ void TestUtil::MailMergeMatchesArray(System::ArrayPtr<System::ArrayPtr<System::S
     {
         if (onePagePerRow)
         {
-            System::ArrayPtr<System::String> docTextByPages = doc->GetText().Trim().Split(System::MakeArray<System::String>({Aspose::Words::ControlChar::PageBreak()}), System::StringSplitOptions::RemoveEmptyEntries);
+            System::ArrayPtr<System::String> docTextByPages = doc->GetText().Trim().Split(System::MakeArray<System::String>({
+                ControlChar::PageBreak()}), System::StringSplitOptions::RemoveEmptyEntries);
             
             for (int32_t i = 0; i < expectedResult->get_Length(); i++)
             {
@@ -202,14 +193,12 @@ void TestUtil::MailMergeMatchesArray(System::ArrayPtr<System::ArrayPtr<System::S
                     }
                 }
             }
-            
         }
     }
     catch (System::ArgumentException& e)
     {
-        FAIL() << (System::String::Format(u"String \"{0}\" not found in {1}.", e->get_Message(), (doc->get_OriginalFileName() == nullptr ? u"a virtual document" : doc->get_OriginalFileName().Split(u'\\')->LINQ_Last())));
+        FAIL() << (System::String::Format(u"String \"{0}\" not found in {1}.", e->get_Message(), doc->get_OriginalFileName() == nullptr ? System::String(u"a virtual document") : doc->get_OriginalFileName().Split(System::MakeArray<char16_t>({u'\\'}))->LINQ_Last()));
     }
-    
 }
 
 void TestUtil::FileContainsString(System::String expected, System::String filename)
@@ -236,26 +225,26 @@ void TestUtil::StreamContainsString(System::String expected, System::SharedPtr<S
             sequenceMatchLength = 0;
         }
         
-        if (sequenceMatchLength >= expectedSequence->get_Length())
+        if (sequenceMatchLength >= static_cast<int64_t>(expectedSequence->get_Length()))
         {
             return;
         }
     }
     
-    FAIL() << (System::String::Format(u"String \"{0}\" not found in the provided source.", (expected.get_Length() <= 100 ? expected : expected.Substring(0, 100) + u"...")));
+    FAIL() << (System::String::Format(u"String \"{0}\" not found in the provided source.", expected.get_Length() <= 100 ? expected : expected.Substring(0, 100) + u"..."));
 }
 
 void TestUtil::VerifyField(Aspose::Words::Fields::FieldType expectedType, System::String expectedFieldCode, System::String expectedResult, System::SharedPtr<Aspose::Words::Fields::Field> field)
 {
-    ASSERT_EQ(expectedType, field->get_Type());
-    ASSERT_EQ(expectedFieldCode, field->GetFieldCode(true));
-    ASSERT_EQ(expectedResult, field->get_Result());
+    ASSERT_EQ(field->get_Type(), expectedType);
+    ASSERT_EQ(field->GetFieldCode(true), expectedFieldCode);
+    ASSERT_EQ(field->get_Result(), expectedResult);
 }
 
 void TestUtil::VerifyField(Aspose::Words::Fields::FieldType expectedType, System::String expectedFieldCode, System::DateTime expectedResult, System::SharedPtr<Aspose::Words::Fields::Field> field, System::TimeSpan delta)
 {
-    ASSERT_EQ(expectedType, field->get_Type());
-    ASSERT_EQ(expectedFieldCode, field->GetFieldCode(true));
+    ASSERT_EQ(field->get_Type(), expectedType);
+    ASSERT_EQ(field->GetFieldCode(true), expectedFieldCode);
     System::DateTime actual = System::DateTime::get_Now();
     try
     {
@@ -265,8 +254,7 @@ void TestUtil::VerifyField(Aspose::Words::Fields::FieldType expectedType, System
     {
         FAIL();
     }
-    
-    if (field->get_Type() == Aspose::Words::Fields::FieldType::FieldTime)
+    if (field->get_Type() == FieldType::FieldTime)
     {
         VerifyDate(expectedResult, actual, delta);
     }
@@ -286,31 +274,31 @@ void TestUtil::FieldsAreNested(System::SharedPtr<Aspose::Words::Fields::Field> i
     System::SharedPtr<Aspose::Words::CompositeNode> innerFieldParent = innerField->get_Start()->get_ParentNode();
     
     ASSERT_TRUE(innerFieldParent == outerField->get_Start()->get_ParentNode());
-    ASSERT_TRUE(innerFieldParent->GetChildNodes(Aspose::Words::NodeType::Any, false)->IndexOf(innerField->get_Start()) > innerFieldParent->GetChildNodes(Aspose::Words::NodeType::Any, false)->IndexOf(outerField->get_Start()));
-    ASSERT_TRUE(innerFieldParent->GetChildNodes(Aspose::Words::NodeType::Any, false)->IndexOf(innerField->get_End()) < innerFieldParent->GetChildNodes(Aspose::Words::NodeType::Any, false)->IndexOf(outerField->get_End()));
+    ASSERT_TRUE(innerFieldParent->GetChildNodes(NodeType::Any, false)->IndexOf(innerField->get_Start()) > innerFieldParent->GetChildNodes(NodeType::Any, false)->IndexOf(outerField->get_Start()));
+    ASSERT_TRUE(innerFieldParent->GetChildNodes(NodeType::Any, false)->IndexOf(innerField->get_End()) < innerFieldParent->GetChildNodes(NodeType::Any, false)->IndexOf(outerField->get_End()));
 }
 
 void TestUtil::VerifyImageInShape(int32_t expectedWidth, int32_t expectedHeight, Aspose::Words::Drawing::ImageType expectedImageType, System::SharedPtr<Aspose::Words::Drawing::Shape> imageShape)
 {
     ASSERT_TRUE(imageShape->get_HasImage());
-    ASSERT_EQ(expectedImageType, imageShape->get_ImageData()->get_ImageType());
-    ASSERT_EQ(expectedWidth, imageShape->get_ImageData()->get_ImageSize()->get_WidthPixels());
-    ASSERT_EQ(expectedHeight, imageShape->get_ImageData()->get_ImageSize()->get_HeightPixels());
+    ASSERT_EQ(imageShape->get_ImageData()->get_ImageType(), expectedImageType);
+    ASSERT_EQ(imageShape->get_ImageData()->get_ImageSize()->get_WidthPixels(), expectedWidth);
+    ASSERT_EQ(imageShape->get_ImageData()->get_ImageSize()->get_HeightPixels(), expectedHeight);
 }
 
 void TestUtil::VerifyFootnote(Aspose::Words::Notes::FootnoteType expectedFootnoteType, bool expectedIsAuto, System::String expectedReferenceMark, System::String expectedContents, System::SharedPtr<Aspose::Words::Notes::Footnote> footnote)
 {
-    ASSERT_EQ(expectedFootnoteType, footnote->get_FootnoteType());
-    ASPOSE_ASSERT_EQ(expectedIsAuto, footnote->get_IsAuto());
-    ASSERT_EQ(expectedReferenceMark, footnote->get_ReferenceMark());
-    ASSERT_EQ(expectedContents, footnote->ToString(Aspose::Words::SaveFormat::Text).Trim());
+    ASSERT_EQ(footnote->get_FootnoteType(), expectedFootnoteType);
+    ASPOSE_ASSERT_EQ(footnote->get_IsAuto(), expectedIsAuto);
+    ASSERT_EQ(footnote->get_ReferenceMark(), expectedReferenceMark);
+    ASSERT_EQ(footnote->ToString(SaveFormat::Text).Trim(), expectedContents);
 }
 
 void TestUtil::VerifyListLevel(System::String expectedListFormat, double expectedNumberPosition, Aspose::Words::NumberStyle expectedNumberStyle, System::SharedPtr<Aspose::Words::Lists::ListLevel> listLevel)
 {
-    ASSERT_EQ(expectedListFormat, listLevel->get_NumberFormat());
-    ASPOSE_ASSERT_EQ(expectedNumberPosition, listLevel->get_NumberPosition());
-    ASSERT_EQ(expectedNumberStyle, listLevel->get_NumberStyle());
+    ASSERT_EQ(listLevel->get_NumberFormat(), expectedListFormat);
+    ASPOSE_ASSERT_EQ(listLevel->get_NumberPosition(), expectedNumberPosition);
+    ASSERT_EQ(listLevel->get_NumberStyle(), expectedNumberStyle);
 }
 
 void TestUtil::CopyStream(System::SharedPtr<System::IO::Stream> srcStream, System::SharedPtr<System::IO::Stream> dstStream)
@@ -357,38 +345,38 @@ System::String TestUtil::DumpArray(System::ArrayPtr<uint8_t> data, int32_t start
 
 void TestUtil::VerifyTabStop(double expectedPosition, Aspose::Words::TabAlignment expectedTabAlignment, Aspose::Words::TabLeader expectedTabLeader, bool isClear, System::SharedPtr<Aspose::Words::TabStop> tabStop)
 {
-    ASPOSE_ASSERT_EQ(expectedPosition, tabStop->get_Position());
-    ASSERT_EQ(expectedTabAlignment, tabStop->get_Alignment());
-    ASSERT_EQ(expectedTabLeader, tabStop->get_Leader());
-    ASPOSE_ASSERT_EQ(isClear, tabStop->get_IsClear());
+    ASPOSE_ASSERT_EQ(tabStop->get_Position(), expectedPosition);
+    ASSERT_EQ(tabStop->get_Alignment(), expectedTabAlignment);
+    ASSERT_EQ(tabStop->get_Leader(), expectedTabLeader);
+    ASPOSE_ASSERT_EQ(tabStop->get_IsClear(), isClear);
 }
 
 void TestUtil::VerifyShape(Aspose::Words::Drawing::ShapeType expectedShapeType, System::String expectedName, double expectedWidth, double expectedHeight, double expectedTop, double expectedLeft, System::SharedPtr<Aspose::Words::Drawing::Shape> shape)
 {
-    ASSERT_EQ(expectedShapeType, shape->get_ShapeType());
-    ASSERT_EQ(expectedName, shape->get_Name());
-    ASPOSE_ASSERT_EQ(expectedWidth, shape->get_Width());
-    ASPOSE_ASSERT_EQ(expectedHeight, shape->get_Height());
-    ASPOSE_ASSERT_EQ(expectedTop, shape->get_Top());
-    ASPOSE_ASSERT_EQ(expectedLeft, shape->get_Left());
+    ASSERT_EQ(shape->get_ShapeType(), expectedShapeType);
+    ASSERT_EQ(shape->get_Name(), expectedName);
+    ASPOSE_ASSERT_EQ(shape->get_Width(), expectedWidth);
+    ASPOSE_ASSERT_EQ(shape->get_Height(), expectedHeight);
+    ASPOSE_ASSERT_EQ(shape->get_Top(), expectedTop);
+    ASPOSE_ASSERT_EQ(shape->get_Left(), expectedLeft);
 }
 
 void TestUtil::VerifyTextBox(Aspose::Words::Drawing::LayoutFlow expectedLayoutFlow, bool expectedFitShapeToText, Aspose::Words::Drawing::TextBoxWrapMode expectedTextBoxWrapMode, double marginTop, double marginBottom, double marginLeft, double marginRight, System::SharedPtr<Aspose::Words::Drawing::TextBox> textBox)
 {
-    ASSERT_EQ(expectedLayoutFlow, textBox->get_LayoutFlow());
-    ASPOSE_ASSERT_EQ(expectedFitShapeToText, textBox->get_FitShapeToText());
-    ASSERT_EQ(expectedTextBoxWrapMode, textBox->get_TextBoxWrapMode());
-    ASPOSE_ASSERT_EQ(marginTop, textBox->get_InternalMarginTop());
-    ASPOSE_ASSERT_EQ(marginBottom, textBox->get_InternalMarginBottom());
-    ASPOSE_ASSERT_EQ(marginLeft, textBox->get_InternalMarginLeft());
-    ASPOSE_ASSERT_EQ(marginRight, textBox->get_InternalMarginRight());
+    ASSERT_EQ(textBox->get_LayoutFlow(), expectedLayoutFlow);
+    ASPOSE_ASSERT_EQ(textBox->get_FitShapeToText(), expectedFitShapeToText);
+    ASSERT_EQ(textBox->get_TextBoxWrapMode(), expectedTextBoxWrapMode);
+    ASPOSE_ASSERT_EQ(textBox->get_InternalMarginTop(), marginTop);
+    ASPOSE_ASSERT_EQ(textBox->get_InternalMarginBottom(), marginBottom);
+    ASPOSE_ASSERT_EQ(textBox->get_InternalMarginLeft(), marginLeft);
+    ASPOSE_ASSERT_EQ(textBox->get_InternalMarginRight(), marginRight);
 }
 
 void TestUtil::VerifyEditableRange(int32_t expectedId, System::String expectedEditorUser, Aspose::Words::EditorType expectedEditorGroup, System::SharedPtr<Aspose::Words::EditableRange> editableRange)
 {
-    ASSERT_EQ(expectedId, editableRange->get_Id());
-    ASSERT_EQ(expectedEditorUser, editableRange->get_SingleUser());
-    ASSERT_EQ(expectedEditorGroup, editableRange->get_EditorGroup());
+    ASSERT_EQ(editableRange->get_Id(), expectedId);
+    ASSERT_EQ(editableRange->get_SingleUser(), expectedEditorUser);
+    ASSERT_EQ(editableRange->get_EditorGroup(), expectedEditorGroup);
 }
 
 System::SharedPtr<System::Text::Encoding> TestUtil::GetEncoding(System::String filename)

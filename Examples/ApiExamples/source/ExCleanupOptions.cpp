@@ -1,15 +1,9 @@
-// Copyright (c) 2001-2026 Aspose Pty Ltd. All Rights Reserved.
-// This file is part of Aspose.Words. The source code in this file
-// is only intended as a supplement to the documentation, and is provided
-// "as is", without warranty of any kind, either expressed or implied.
-//////////////////////////////////////////////////////////////////////////
-#include "ExCleanupOptions.h"
+﻿#include "ExCleanupOptions.h"
 
 #include <testing/test_predicates.h>
 #include <system/test_tools/test_tools.h>
 #include <system/test_tools/compare.h>
 #include <system/string.h>
-#include <gtest/gtest.h>
 #include <drawing/color.h>
 #include <cstdint>
 #include <Aspose.Words.Cpp/Model/Text/ParagraphFormat.h>
@@ -75,18 +69,18 @@ void ExCleanupOptions::RemoveUnusedResources()
     //ExFor:CleanupOptions.UnusedLists
     //ExFor:CleanupOptions.UnusedStyles
     //ExFor:CleanupOptions.UnusedBuiltinStyles
-    //ExSummary:Shows how to remove all unused custom styles from a document. 
+    //ExSummary:Shows how to remove all unused custom styles from a document.
     auto doc = System::MakeObject<Aspose::Words::Document>();
     
-    doc->get_Styles()->Add(Aspose::Words::StyleType::List, u"MyListStyle1");
-    doc->get_Styles()->Add(Aspose::Words::StyleType::List, u"MyListStyle2");
-    doc->get_Styles()->Add(Aspose::Words::StyleType::Character, u"MyParagraphStyle1");
-    doc->get_Styles()->Add(Aspose::Words::StyleType::Character, u"MyParagraphStyle2");
+    doc->get_Styles()->Add(StyleType::List, u"MyListStyle1");
+    doc->get_Styles()->Add(StyleType::List, u"MyListStyle2");
+    doc->get_Styles()->Add(StyleType::Character, u"MyParagraphStyle1");
+    doc->get_Styles()->Add(StyleType::Character, u"MyParagraphStyle2");
     
     // Combined with the built-in styles, the document now has eight styles.
     // A custom style is marked as "used" while there is any text within the document
     // formatted in that style. This means that the 4 styles we added are currently unused.
-    ASSERT_EQ(8, doc->get_Styles()->get_Count());
+    ASSERT_EQ(doc->get_Styles()->get_Count(), 8);
     
     // Apply a custom character style, and then a custom list style. Doing so will mark them as "used".
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
@@ -107,14 +101,14 @@ void ExCleanupOptions::RemoveUnusedResources()
     
     doc->Cleanup(cleanupOptions);
     
-    ASSERT_EQ(4, doc->get_Styles()->get_Count());
+    ASSERT_EQ(doc->get_Styles()->get_Count(), 4);
     
-    // Removing every node that a custom style is applied to marks it as "unused" again. 
+    // Removing every node that a custom style is applied to marks it as "unused" again.
     // Rerun the Cleanup method to remove them.
     doc->get_FirstSection()->get_Body()->RemoveAllChildren();
     doc->Cleanup(cleanupOptions);
     
-    ASSERT_EQ(2, doc->get_Styles()->get_Count());
+    ASSERT_EQ(doc->get_Styles()->get_Count(), 2);
     //ExEnd
 }
 
@@ -137,17 +131,17 @@ void ExCleanupOptions::RemoveDuplicateStyles()
     
     // Add two styles to the document with identical properties,
     // but different names. The second style is considered a duplicate of the first.
-    System::SharedPtr<Aspose::Words::Style> myStyle = doc->get_Styles()->Add(Aspose::Words::StyleType::Paragraph, u"MyStyle1");
+    System::SharedPtr<Aspose::Words::Style> myStyle = doc->get_Styles()->Add(StyleType::Paragraph, u"MyStyle1");
     myStyle->get_Font()->set_Size(14);
     myStyle->get_Font()->set_Name(u"Courier New");
     myStyle->get_Font()->set_Color(System::Drawing::Color::get_Blue());
     
-    System::SharedPtr<Aspose::Words::Style> duplicateStyle = doc->get_Styles()->Add(Aspose::Words::StyleType::Paragraph, u"MyStyle2");
+    System::SharedPtr<Aspose::Words::Style> duplicateStyle = doc->get_Styles()->Add(StyleType::Paragraph, u"MyStyle2");
     duplicateStyle->get_Font()->set_Size(14);
     duplicateStyle->get_Font()->set_Name(u"Courier New");
     duplicateStyle->get_Font()->set_Color(System::Drawing::Color::get_Blue());
     
-    ASSERT_EQ(6, doc->get_Styles()->get_Count());
+    ASSERT_EQ(doc->get_Styles()->get_Count(), 6);
     
     // Apply both styles to different paragraphs within the document.
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
@@ -159,8 +153,8 @@ void ExCleanupOptions::RemoveDuplicateStyles()
     
     System::SharedPtr<Aspose::Words::ParagraphCollection> paragraphs = doc->get_FirstSection()->get_Body()->get_Paragraphs();
     
-    ASPOSE_ASSERT_EQ(myStyle, paragraphs->idx_get(0)->get_ParagraphFormat()->get_Style());
-    ASPOSE_ASSERT_EQ(duplicateStyle, paragraphs->idx_get(1)->get_ParagraphFormat()->get_Style());
+    ASPOSE_ASSERT_EQ(paragraphs->idx_get(0)->get_ParagraphFormat()->get_Style(), myStyle);
+    ASPOSE_ASSERT_EQ(paragraphs->idx_get(1)->get_ParagraphFormat()->get_Style(), duplicateStyle);
     
     // Configure a CleanOptions object, then call the Cleanup method to substitute all duplicate styles
     // with the original and remove the duplicates from the document.
@@ -169,9 +163,9 @@ void ExCleanupOptions::RemoveDuplicateStyles()
     
     doc->Cleanup(cleanupOptions);
     
-    ASSERT_EQ(5, doc->get_Styles()->get_Count());
-    ASPOSE_ASSERT_EQ(myStyle, paragraphs->idx_get(0)->get_ParagraphFormat()->get_Style());
-    ASPOSE_ASSERT_EQ(myStyle, paragraphs->idx_get(1)->get_ParagraphFormat()->get_Style());
+    ASSERT_EQ(doc->get_Styles()->get_Count(), 5);
+    ASPOSE_ASSERT_EQ(paragraphs->idx_get(0)->get_ParagraphFormat()->get_Style(), myStyle);
+    ASPOSE_ASSERT_EQ(paragraphs->idx_get(1)->get_ParagraphFormat()->get_Style(), myStyle);
     //ExEnd
 }
 
