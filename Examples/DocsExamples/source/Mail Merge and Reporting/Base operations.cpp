@@ -39,6 +39,21 @@ TEST_F(BaseOperations, UseIfElseMustache)
     s_instance->UseIfElseMustache();
 }
 
+TEST_F(BaseOperations, MustacheGreeting)
+{
+    s_instance->MustacheGreeting();
+}
+
+TEST_F(BaseOperations, MustacheSyntaxUsingCustomDataSource)
+{
+    s_instance->MustacheSyntaxUsingCustomDataSource();
+}
+
+TEST_F(BaseOperations, MustacheIfField)
+{
+    s_instance->MustacheIfField();
+}
+
 TEST_F(BaseOperations, GetRegionsByName)
 {
     s_instance->GetRegionsByName();

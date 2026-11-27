@@ -8,6 +8,15 @@
 #include <system/reflection/property_info.h>
 #include <system/type_info.h>
 
+#include <Aspose.Words.Cpp/Document.h>
+#include <Aspose.Words.Cpp/DocumentBuilder.h>
+#include <Aspose.Words.Cpp/MailMerging/MailMerge.h>
+#include <Aspose.Words.Cpp/Saving/SaveOutputParameters.h>
+#include <xml/xml_document.h>
+#include <xml/xml_element.h>
+#include <xml/xml_node_list.h>
+#include <xml/xml_reader.h>
+
 #include "DocsExamplesBase.h"
 
 using System::ArrayPtr;
@@ -25,6 +34,71 @@ class WorkingWithXmlData : public DocsExamplesBase
 {
 
 public:
+    void XmlMailMerge()
+    {
+        //ExStart:XmlMailMerge
+        //GistId:0441f68c5209fec25c47d1a0a203fbb0
+        class CustomerDataSource : public IMailMergeDataSource
+        {
+        public:
+            explicit CustomerDataSource(const SharedPtr<System::Xml::XmlNodeList>& customers)
+                : customers_(customers)
+            {
+            }
+
+            String get_TableName() override { return u"customer"; }
+
+            bool MoveNext() override
+            {
+                if (next_ == customers_->get_Count())
+                    return false;
+                auto node = customers_->idx_get(next_++);
+                current_ = System::DynamicCast<System::Xml::XmlElement>(node);
+                return true;
+            }
+
+            bool GetValue(String fieldName, SharedPtr<System::Object>& fieldValue) override
+            {
+                if (current_->HasAttribute(fieldName))
+                {
+                    fieldValue = System::ObjectExt::Box<String>(current_->GetAttribute(fieldName));
+                    return true;
+                }
+                fieldValue.reset();
+                return false;
+            }
+
+            SharedPtr<IMailMergeDataSource> GetChildDataSource(String) override
+            {
+                return nullptr;
+            }
+
+        private:
+            SharedPtr<System::Xml::XmlNodeList> customers_;
+            SharedPtr<System::Xml::XmlElement> current_;
+            int next_ = 0;
+        };
+
+        auto xml = MakeObject<System::Xml::XmlDocument>();
+        xml->Load(System::Xml::XmlReader::Create(MyDir + u"Mail merge data - Customers.xml"));
+        auto customers = xml->SelectNodes(u"/customers/customer");
+
+        auto doc = MakeObject<Document>();
+        auto builder = MakeObject<DocumentBuilder>(doc);
+        builder->InsertField(u"MERGEFIELD TableStart:customer");
+        builder->InsertField(u"MERGEFIELD cName");
+        builder->Write(u", ");
+        builder->InsertField(u"MERGEFIELD cCity");
+        builder->InsertField(u"MERGEFIELD TableEnd:customer");
+
+        doc->get_MailMerge()->ExecuteWithRegions(MakeObject<CustomerDataSource>(customers));
+        doc->Save(ArtifactsDir + u"WorkingWithXmlData.XmlMailMerge.docx");
+        //ExEnd:XmlMailMerge
+
+        ASSERT_TRUE(doc->GetText().Contains(u"John Ben Jan, Boston\rLisa Lane, LA\r"
+                                            u"Dagomir Zits, Milwaukee\rSara Careira Santy, Miami"));
+    }
+
     /// <summary>
     /// Aspose.Words do not accept LINQ queries as input for mail merge directly
     /// but provide a generic mechanism that allows mail merges from any data source.
@@ -83,11 +157,13 @@ public:
             SharedPtr<System::Object> obj = mEnumerator->get_Current();
             System::TypeInfo currentRecordType = System::ObjectExt::GetType(obj);
 
-            SharedPtr<System::Reflection::PropertyInfo> property = currentRecordType.GetProperty(fieldName);
-            if (property != nullptr)
+            for (const auto& property : currentRecordType.GetProperties())
             {
-                fieldValue = property->GetValue(obj, nullptr);
-                return true;
+                if (property->get_Name() == fieldName)
+                {
+                    fieldValue = property->GetValue(obj);
+                    return true;
+                }
             }
             fieldValue.reset();
 

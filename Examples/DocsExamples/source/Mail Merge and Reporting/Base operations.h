@@ -1,6 +1,8 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <vector>
 #include <Aspose.Words.Cpp/Document.h>
 #include <Aspose.Words.Cpp/DocumentBuilder.h>
 #include <Aspose.Words.Cpp/Fields/Field.h>
@@ -8,6 +10,7 @@
 #include <Aspose.Words.Cpp/MailMerging/MailMerge.h>
 #include <Aspose.Words.Cpp/MailMerging/MailMergeRegionInfo.h>
 #include <Aspose.Words.Cpp/Paragraph.h>
+#include <Aspose.Words.Cpp/SaveFormat.h>
 #include <Aspose.Words.Cpp/Saving/SaveOutputParameters.h>
 #include <system/array.h>
 #include <system/collections/ilist.h>
@@ -104,6 +107,81 @@ public:
             ASSERT_EQ(u"NestedRegion1", region->get_Name());
         }
         //ExEnd:GetRegionsByName
+    }
+
+    void MustacheGreeting()
+    {
+        //ExStart:MustacheGreeting
+        auto doc = MakeObject<Document>();
+        auto builder = MakeObject<DocumentBuilder>(doc);
+        builder->Write(u"Dear {{FirstName}},");
+
+        auto mailMerge = doc->get_MailMerge();
+        mailMerge->set_UseNonMergeFields(true);
+        mailMerge->Execute(MakeArray<String>({ u"FirstName" }),
+            MakeArray<SharedPtr<System::Object>>({ System::ObjectExt::Box<String>(u"Ada") }));
+        doc->Save(ArtifactsDir + u"BaseOperations.MustacheGreeting.docx");
+        //ExEnd:MustacheGreeting
+
+        ASSERT_TRUE(doc->GetText().Contains(u"Dear Ada,"));
+        ASSERT_FALSE(doc->GetText().Contains(u"{{FirstName}}"));
+    }
+
+    void MustacheSyntaxUsingDataTable()
+    {
+        //ExStart:MustacheSyntaxUsingDataTable
+        //GistId:544788f602e697802e313a641cedb9b8
+        class NumberDataSource : public IMailMergeDataSource
+        {
+        public:
+            String get_TableName() override { return u"list"; }
+
+            bool MoveNext() override
+            {
+                if (next_ == numbers_.size())
+                    return false;
+                ++next_;
+                return true;
+            }
+
+            bool GetValue(String fieldName, SharedPtr<System::Object>& fieldValue) override
+            {
+                if (fieldName == u"Number")
+                {
+                    fieldValue = System::ObjectExt::Box<String>(numbers_[next_ - 1]);
+                    return true;
+                }
+                fieldValue.reset();
+                return false;
+            }
+
+            SharedPtr<IMailMergeDataSource> GetChildDataSource(String) override
+            {
+                return nullptr;
+            }
+
+        private:
+            const std::vector<String> numbers_{ u"1", u"2" };
+            std::size_t next_ = 0;
+        };
+
+        auto doc = MakeObject<Document>();
+        auto builder = MakeObject<DocumentBuilder>(doc);
+        builder->Writeln(u"{{#foreach list}}");
+        builder->Writeln(u"Number {{Number}}");
+        builder->Writeln(u"{{/foreach list}}");
+
+        auto mailMerge = doc->get_MailMerge();
+        mailMerge->set_UseNonMergeFields(true);
+        mailMerge->ExecuteWithRegions(MakeObject<NumberDataSource>());
+        doc->Save(ArtifactsDir + u"BaseOperations.MustacheSyntaxUsingDataTable.docx");
+        //ExEnd:MustacheSyntaxUsingDataTable
+
+        auto text = doc->GetText();
+        auto first = text.IndexOf(u"Number 1");
+        ASSERT_GE(first, 0);
+        ASSERT_GT(text.IndexOf(u"Number 2"), first);
+        ASSERT_FALSE(text.Contains(u"{{"));
     }
 
 };

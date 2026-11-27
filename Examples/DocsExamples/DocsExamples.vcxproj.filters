@@ -148,6 +148,9 @@
     <ClCompile Include="source\LINQ Reporting Engine\Helpers\Data Source Objects\Sender.cpp">
       <Filter>LINQ Reporting Engine\Data Source Objects</Filter>
     </ClCompile>
+    <ClCompile Include="source\Mail Merge and Reporting\Working with XML data.cpp">
+      <Filter>Mail Merge and Reporting</Filter>
+    </ClCompile>
     <ClCompile Include="source\Mail Merge and Reporting\Base operations.cpp">
       <Filter>Mail Merge and Reporting</Filter>
     </ClCompile>
