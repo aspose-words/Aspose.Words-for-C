@@ -112,6 +112,7 @@ public:
     void MustacheGreeting()
     {
         //ExStart:MustacheGreeting
+        //GistId:c1bbd76f39074502f828f4ae24ee3681
         auto doc = MakeObject<Document>();
         auto builder = MakeObject<DocumentBuilder>(doc);
         builder->Write(u"Dear {{FirstName}},");
@@ -130,7 +131,7 @@ public:
     void MustacheSyntaxUsingDataTable()
     {
         //ExStart:MustacheSyntaxUsingDataTable
-        //GistId:544788f602e697802e313a641cedb9b8
+        //GistId:c1bbd76f39074502f828f4ae24ee3681
         class NumberDataSource : public IMailMergeDataSource
         {
         public:

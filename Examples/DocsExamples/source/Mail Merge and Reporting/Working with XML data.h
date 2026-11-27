@@ -37,7 +37,7 @@ public:
     void XmlMailMerge()
     {
         //ExStart:XmlMailMerge
-        //GistId:0441f68c5209fec25c47d1a0a203fbb0
+        //GistId:bc5aedbba3232b4bf5088382b941afad
         class CustomerDataSource : public IMailMergeDataSource
         {
         public:
