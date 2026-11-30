@@ -6,6 +6,7 @@
 #include <Aspose.Words.Cpp/Document.h>
 #include <Aspose.Words.Cpp/DocumentBuilder.h>
 #include <Aspose.Words.Cpp/Fields/Field.h>
+#include <Aspose.Words.Cpp/Fields/FieldMergeField.h>
 #include <Aspose.Words.Cpp/MailMerging/IMailMergeDataSource.h>
 #include <Aspose.Words.Cpp/MailMerging/MailMerge.h>
 #include <Aspose.Words.Cpp/MailMerging/MailMergeRegionInfo.h>
@@ -60,6 +61,39 @@ public:
 
         doc->Save(ArtifactsDir + u"BaseOperations.SimpleMailMerge.docx");
         //ExEnd:ExecuteSimpleMailMerge
+    }
+
+    void ProduceMultipleDocuments()
+    {
+        //ExStart:ProduceMultipleDocuments
+        //GistId:6345b28f805b3c9f7f7410de27f7d146
+        auto sourceTemplate = MakeObject<Document>(MyDir + u"Mail merge destination - Northwind suppliers.docx");
+        // Remove the region boundaries once to use the template for single-record merges.
+        auto region = sourceTemplate->get_MailMerge()->GetRegionsByName(u"Suppliers")->idx_get(0);
+        region->get_EndField()->Remove();
+        region->get_StartField()->Remove();
+
+        SQLite::Database database((DatabaseDir + u"Northwind.db").ToUtf8String(), SQLite::OPEN_READONLY);
+        SQLite::Statement rows(database, "SELECT * FROM Customers ORDER BY CustomerID");
+        const int columnCount = rows.getColumnCount();
+        auto fields = MakeArray<String>(columnCount);
+        auto values = MakeArray<SharedPtr<System::Object>>(columnCount);
+        for (int i = 0; i < columnCount; ++i)
+            fields[i] = String::FromUtf8(rows.getColumnName(i));
+
+        int counter = 1;
+        while (rows.executeStep())
+        {
+            for (int i = 0; i < columnCount; ++i)
+                values[i] = System::ObjectExt::Box<String>(String::FromUtf8(rows.getColumn(i).getText()));
+
+            auto document = sourceTemplate->Clone();
+            document->get_MailMerge()->Execute(fields, values);
+            document->Save(ArtifactsDir + String::Format(u"BaseOperations.ProduceMultipleDocuments_{0}.docx", counter++));
+        }
+        //ExEnd:ProduceMultipleDocuments
+
+        ASSERT_EQ(91, counter - 1);
     }
 
     void UseIfElseMustache()

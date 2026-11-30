@@ -136,12 +136,15 @@ public:
             }
         }
 
+        //ExStart:ImageFieldMerging
+        //GistId:ddccf77b5913aa75ccc9ddbc0b9b0937
         void ImageFieldMerging(SharedPtr<ImageFieldMergingArgs> args) override
         {
             args->set_ImageFileName(u"Image.png");
             args->get_ImageWidth()->set_Value(200);
             args->set_ImageHeight(MakeObject<MergeFieldImageDimension>(200, MergeFieldImageDimensionUnit::Percent));
         }
+        //ExEnd:ImageFieldMerging
     };
     //ExEnd:HandleMergeField
 

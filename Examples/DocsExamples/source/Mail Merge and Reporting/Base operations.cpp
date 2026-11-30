@@ -34,6 +34,11 @@ TEST_F(BaseOperations, SimpleMailMerge)
     s_instance->SimpleMailMerge();
 }
 
+TEST_F(BaseOperations, ProduceMultipleDocuments)
+{
+    s_instance->ProduceMultipleDocuments();
+}
+
 TEST_F(BaseOperations, UseIfElseMustache)
 {
     s_instance->UseIfElseMustache();
@@ -44,14 +49,9 @@ TEST_F(BaseOperations, MustacheGreeting)
     s_instance->MustacheGreeting();
 }
 
-TEST_F(BaseOperations, MustacheSyntaxUsingCustomDataSource)
+TEST_F(BaseOperations, MustacheSyntaxUsingDataTable)
 {
-    s_instance->MustacheSyntaxUsingCustomDataSource();
-}
-
-TEST_F(BaseOperations, MustacheIfField)
-{
-    s_instance->MustacheIfField();
+    s_instance->MustacheSyntaxUsingDataTable();
 }
 
 TEST_F(BaseOperations, GetRegionsByName)
