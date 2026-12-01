@@ -34,6 +34,11 @@ TEST_F(BaseOperations, SimpleMailMerge)
     s_instance->SimpleMailMerge();
 }
 
+TEST_F(BaseOperations, MailMergeWithRegions)
+{
+    s_instance->MailMergeWithRegions();
+}
+
 TEST_F(BaseOperations, ProduceMultipleDocuments)
 {
     s_instance->ProduceMultipleDocuments();

@@ -21,4 +21,9 @@ TEST_F(NestedMailMergeCustom, CustomMailMerge)
     MakeObject<::DocsExamples::Mail_Merge_and_Reporting::Custom_examples::NestedMailMergeCustom>()->CustomMailMerge();
 }
 
+TEST_F(NestedMailMergeCustom, NestedMailMerge)
+{
+    MakeObject<::DocsExamples::Mail_Merge_and_Reporting::Custom_examples::NestedMailMergeCustom>()->NestedMailMerge();
+}
+
 }}}} // namespace DocsExamples::Mail_Merge_and_Reporting::Custom_examples::gtest_test

@@ -51,4 +51,9 @@ TEST_F(WorkingWithFields_, HandleMailMergeSwitches)
     s_instance->HandleMailMergeSwitches();
 }
 
+TEST_F(WorkingWithFields_, MailMergeImageFromBlob)
+{
+    s_instance->MailMergeImageFromBlob();
+}
+
 }}} // namespace DocsExamples::Mail_Merge_and_Reporting::gtest_test

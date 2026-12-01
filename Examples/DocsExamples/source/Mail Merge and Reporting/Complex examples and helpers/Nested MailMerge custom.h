@@ -5,7 +5,12 @@
 #include <Aspose.Words.Cpp/MailMerging/IMailMergeDataSource.h>
 #include <Aspose.Words.Cpp/MailMerging/MailMerge.h>
 #include <Aspose.Words.Cpp/Saving/SaveOutputParameters.h>
+#include <system/array.h>
 #include <system/object_ext.h>
+#include <xml/xml_document.h>
+#include <xml/xml_element.h>
+#include <xml/xml_node_list.h>
+#include <xml/xml_reader.h>
 #include <cstddef>
 #include <cstdint>
 #include <utility>
@@ -27,6 +32,85 @@ using System::String;
 class NestedMailMergeCustom : public DocsExamplesBase
 {
 public:
+    void NestedMailMerge()
+    {
+        //ExStart:NestedMailMerge
+        //GistId:e9d8b1e8e08b2e0d550c17b18b937499
+        class InvoiceDataSource : public IMailMergeDataSource
+        {
+        public:
+            InvoiceDataSource(String tableName, SharedPtr<System::Xml::XmlNodeList> records)
+                : tableName_(tableName), records_(records)
+            {
+            }
+
+            String get_TableName() override { return tableName_; }
+
+            bool MoveNext() override
+            {
+                if (next_ == records_->get_Count())
+                    return false;
+
+                current_ = records_->idx_get(next_++);
+                return true;
+            }
+
+            bool GetValue(String fieldName, SharedPtr<Object>& fieldValue) override
+            {
+                auto value = current_->idx_get(fieldName);
+                if (!value)
+                {
+                    fieldValue.reset();
+                    return false;
+                }
+
+                fieldValue = ObjectExt::Box<String>(value->get_InnerText());
+                return true;
+            }
+
+            //ExStart:GetOrderItems
+            //GistId:e9d8b1e8e08b2e0d550c17b18b937499
+            SharedPtr<IMailMergeDataSource> GetChildDataSource(String tableName) override
+            {
+                if (tableName_ == u"Order" && tableName == u"Item")
+                    return MakeObject<InvoiceDataSource>(tableName, current_->SelectNodes(u"Item"));
+
+                return nullptr;
+            }
+            //ExEnd:GetOrderItems
+
+        private:
+            String tableName_;
+            SharedPtr<System::Xml::XmlNodeList> records_;
+            SharedPtr<System::Xml::XmlNode> current_;
+            int next_ = 0;
+        };
+
+        auto xml = MakeObject<System::Xml::XmlDocument>();
+        xml->Load(System::Xml::XmlReader::Create(MyDir + u"Mail merge data - Orders.xml"));
+
+        auto doc = MakeObject<Document>(MyDir + u"Mail merge destinations - Invoice.docx");
+        auto orders = MakeObject<InvoiceDataSource>(u"Order", xml->SelectNodes(u"/Orders/Order"));
+        doc->get_MailMerge()->ExecuteWithRegions(orders);
+        doc->Save(ArtifactsDir + u"NestedMailMergeCustom.NestedMailMerge.docx");
+        //ExEnd:NestedMailMerge
+
+        const auto text = doc->GetText();
+        const auto firstOrder = text.IndexOf(u"Nelson Street");
+        const auto firstItem = text.IndexOf(u"BBQ Chicken Pizza");
+        const auto secondItem = text.IndexOf(u"1.5 Litre Coke");
+        const auto secondOrder = text.IndexOf(u"Parkville Avenue");
+        const auto thirdItem = text.IndexOf(u"Hawaiian Pizza");
+        const auto fourthItem = text.IndexOf(u"Fries");
+        ASSERT_GE(firstOrder, 0);
+        EXPECT_GT(firstItem, firstOrder);
+        EXPECT_GT(secondItem, firstItem);
+        EXPECT_GT(secondOrder, secondItem);
+        EXPECT_GT(thirdItem, secondOrder);
+        EXPECT_GT(fourthItem, thirdItem);
+        EXPECT_EQ(0, doc->get_MailMerge()->GetFieldNames()->get_Length());
+    }
+
     void CustomMailMerge()
     {
         //ExStart:NestedMailMergeCustom

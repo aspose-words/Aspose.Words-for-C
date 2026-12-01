@@ -23,9 +23,14 @@
 #include <Aspose.Words.Cpp/MailMerging/MailMerge.h>
 #include <Aspose.Words.Cpp/MailMerging/MailMergeCleanupOptions.h>
 #include <Aspose.Words.Cpp/Saving/SaveOutputParameters.h>
+#include <Aspose.Words.Cpp/NodeCollection.h>
+#include <Aspose.Words.Cpp/Section.h>
+#include <Aspose.Words.Cpp/Body.h>
 #include <system/array.h>
 #include <system/enum_helpers.h>
 #include <system/object_ext.h>
+#include <system/io/memory_stream.h>
+#include <SQLiteCpp.h>
 
 #include "DocsExamplesBase.h"
 
@@ -140,13 +145,89 @@ public:
         //GistId:ddccf77b5913aa75ccc9ddbc0b9b0937
         void ImageFieldMerging(SharedPtr<ImageFieldMergingArgs> args) override
         {
-            args->set_ImageFileName(u"Image.png");
+            args->set_ImageFileName(ImagesDir + u"Barcode.png");
             args->get_ImageWidth()->set_Value(200);
             args->set_ImageHeight(MakeObject<MergeFieldImageDimension>(200, MergeFieldImageDimensionUnit::Percent));
         }
         //ExEnd:ImageFieldMerging
     };
     //ExEnd:HandleMergeField
+
+    void MailMergeImageFromBlob()
+    {
+        //ExStart:MailMergeImageFromBlob
+        //GistId:533914df569fd0a1003bec94eff1d505
+        class EmployeeDataSource : public IMailMergeDataSource
+        {
+        public:
+            explicit EmployeeDataSource(SQLite::Statement& rows) : rows_(rows) {}
+
+            String get_TableName() override { return u"Employees"; }
+            bool MoveNext() override { return rows_.executeStep(); }
+
+            bool GetValue(String fieldName, SharedPtr<System::Object>& fieldValue) override
+            {
+                for (int i = 0; i < rows_.getColumnCount(); ++i)
+                {
+                    if (fieldName != String::FromUtf8(rows_.getColumnName(i)))
+                        continue;
+
+                    const auto column = rows_.getColumn(i);
+                    if (fieldName == u"PhotoBLOB")
+                    {
+                        const auto size = column.getBytes();
+                        const auto* data = static_cast<const uint8_t*>(column.getBlob());
+                        auto bytes = MakeArray<uint8_t>(size);
+                        for (int index = 0; index < size; ++index)
+                            bytes[index] = data[index];
+                        fieldValue = bytes;
+                    }
+                    else
+                    {
+                        fieldValue = System::ObjectExt::Box<String>(String::FromUtf8(column.getText()));
+                    }
+                    return true;
+                }
+                fieldValue.reset();
+                return false;
+            }
+
+            SharedPtr<IMailMergeDataSource> GetChildDataSource(String) override { return nullptr; }
+
+        private:
+            SQLite::Statement& rows_;
+        };
+
+        auto doc = MakeObject<Document>(MyDir + u"Mail merge destination - Northwind employees.docx");
+        doc->get_MailMerge()->set_FieldMergingCallback(MakeObject<HandleMergeImageFieldFromBlob>());
+
+        SQLite::Database database((DatabaseDir + u"Northwind.db").ToUtf8String(), SQLite::OPEN_READONLY);
+        SQLite::Statement rows(database, "SELECT * FROM Employees ORDER BY EmployeeID");
+        doc->get_MailMerge()->ExecuteWithRegions(MakeObject<EmployeeDataSource>(rows));
+        doc->Save(ArtifactsDir + u"WorkingWithFields.MailMergeImageFromBlob.docx");
+        //ExEnd:MailMergeImageFromBlob
+
+        auto saved = MakeObject<Document>(ArtifactsDir + u"WorkingWithFields.MailMergeImageFromBlob.docx");
+        auto shapes = saved->get_FirstSection()->get_Body()->GetChildNodes(NodeType::Shape, true);
+        ASSERT_EQ(9, shapes->get_Count());
+        for (int i = 0; i < shapes->get_Count(); ++i)
+            EXPECT_TRUE(System::ExplicitCast<Shape>(shapes->idx_get(i))->get_HasImage());
+    }
+
+    //ExStart:HandleMergeImageFieldFromBlob
+    //GistId:533914df569fd0a1003bec94eff1d505
+    class HandleMergeImageFieldFromBlob : public IFieldMergingCallback
+    {
+        void FieldMerging(SharedPtr<FieldMergingArgs>) override {}
+
+        void ImageFieldMerging(SharedPtr<ImageFieldMergingArgs> args) override
+        {
+            auto bytes = System::ExplicitCast<System::Array<uint8_t>>(args->get_FieldValue());
+            if (bytes->get_Length() > 0)
+                args->set_ImageStream(MakeObject<System::IO::MemoryStream>(bytes, false));
+        }
+    };
+    //ExEnd:HandleMergeImageFieldFromBlob
 
     void MailMergeImageField()
     {
@@ -170,6 +251,11 @@ public:
 
         doc->Save(ArtifactsDir + u"WorkingWithFields.MailMergeImageField.docx");
         //ExEnd:MailMergeImageField
+
+        auto saved = MakeObject<Document>(ArtifactsDir + u"WorkingWithFields.MailMergeImageField.docx");
+        auto shapes = saved->get_FirstSection()->get_Body()->GetChildNodes(NodeType::Shape, true);
+        ASSERT_EQ(1, shapes->get_Count());
+        ASSERT_TRUE(System::ExplicitCast<Shape>(shapes->idx_get(0))->get_HasImage());
     }
 
     //ExStart:ImageFieldMergingHandler
@@ -190,7 +276,7 @@ public:
             shape->set_Height(126);
             shape->set_WrapType(WrapType::Square);
 
-            shape->get_ImageData()->SetImage(MyDir + u"Mail merge image.png");
+            shape->get_ImageData()->SetImage(ImagesDir + u"Barcode.png");
 
             args->set_Shape(shape);
         }

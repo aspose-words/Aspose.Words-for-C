@@ -8,6 +8,10 @@
 #include <Aspose.Words.Cpp/MailMerging/MailMerge.h>
 #include <Aspose.Words.Cpp/MailMerging/MailMergeCleanupOptions.h>
 #include <Aspose.Words.Cpp/Saving/SaveOutputParameters.h>
+#include <Aspose.Words.Cpp/NodeCollection.h>
+#include <Aspose.Words.Cpp/Tables/Cell.h>
+#include <Aspose.Words.Cpp/Tables/Row.h>
+#include <Aspose.Words.Cpp/Tables/Table.h>
 #include <system/array.h>
 #include <system/enum_helpers.h>
 #include <system/exceptions.h>
@@ -115,18 +119,50 @@ public:
     {
         //ExStart:RemoveEmptyTableRows
         //GistId:d8493068a7e1bf6b4b8a3aa992e4c561
-        auto doc = MakeObject<Document>(MyDir + u"Table with fields.docx");
+        // The first record fills a row. The second leaves its row empty.
+        class CourseDataSource : public IMailMergeDataSource
+        {
+        public:
+            String get_TableName() override { return u"Courses"; }
+            bool MoveNext() override { return ++record < 2; }
+
+            bool GetValue(String fieldName, SharedPtr<System::Object>& value) override
+            {
+                if (fieldName == u"CourseName")
+                {
+                    value = System::ObjectExt::Box<String>(record == 0 ? u"History" : u"");
+                    return true;
+                }
+                value.reset();
+                return false;
+            }
+
+            SharedPtr<IMailMergeDataSource> GetChildDataSource(String) override { return nullptr; }
+
+        private:
+            int record = -1;
+        };
+
+        auto doc = MakeObject<Document>();
+        auto builder = MakeObject<DocumentBuilder>(doc);
+        builder->StartTable();
+        builder->InsertCell();
+        builder->InsertField(u"MERGEFIELD TableStart:Courses");
+        builder->InsertField(u"MERGEFIELD CourseName");
+        builder->InsertCell();
+        builder->InsertField(u"MERGEFIELD TableEnd:Courses");
+        builder->EndRow();
+        builder->EndTable();
 
         doc->get_MailMerge()->set_CleanupOptions(MailMergeCleanupOptions::RemoveEmptyTableRows);
-
-        doc->get_MailMerge()->Execute(
-            MakeArray<String>({u"FullName", u"Company", u"Address", u"Address2", u"City"}),
-            MakeArray<SharedPtr<System::Object>>({System::ObjectExt::Box<String>(u"James Bond"), System::ObjectExt::Box<String>(u"MI5 Headquarters"),
-                                                  System::ObjectExt::Box<String>(u"Milbank"), System::ObjectExt::Box<String>(u""),
-                                                  System::ObjectExt::Box<String>(u"London")}));
+        doc->get_MailMerge()->ExecuteWithRegions(MakeObject<CourseDataSource>());
 
         doc->Save(ArtifactsDir + u"WorkingWithCleanupOptions.RemoveEmptyTableRows.docx");
         //ExEnd:RemoveEmptyTableRows
+
+        auto saved = MakeObject<Document>(ArtifactsDir + u"WorkingWithCleanupOptions.RemoveEmptyTableRows.docx");
+        ASSERT_EQ(1, saved->GetChildNodes(NodeType::Row, true)->get_Count());
+        ASSERT_TRUE(saved->GetText().Contains(u"History"));
     }
 
     void RemoveUnmergedRegions()
@@ -169,11 +205,7 @@ public:
     }
 
 private:
-    /// <summary>
-    /// Stands in for the empty .NET DataSet the cleanup examples merge against.
-    /// Aspose.Words for C++ has no System.Data, so mail merge with regions always
-    /// takes an IMailMergeDataSource - one that yields no rows is enough here.
-    /// </summary>
+    // Supplies no records to the unused-region examples.
     class EmptyDataSource : public IMailMergeDataSource
     {
     public:
