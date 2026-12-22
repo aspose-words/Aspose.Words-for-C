@@ -710,25 +710,25 @@ void ExDocumentBuilder::HorizontalRuleFormatExceptions()
     System::SharedPtr<Aspose::Words::Drawing::HorizontalRuleFormat> horizontalRuleFormat = shape->get_HorizontalRuleFormat();
     horizontalRuleFormat->set_WidthPercent(1);
     horizontalRuleFormat->set_WidthPercent(100);
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&horizontalRuleFormat]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&horizontalRuleFormat]() -> void
     {
         horizontalRuleFormat->set_WidthPercent(0);
-    }))(), System::ArgumentOutOfRangeException);
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&horizontalRuleFormat]() -> void
+    })(), System::ArgumentOutOfRangeException);
+    ASSERT_THROW(static_cast<std::function<void()>>([&horizontalRuleFormat]() -> void
     {
         horizontalRuleFormat->set_WidthPercent(101);
-    }))(), System::ArgumentOutOfRangeException);
+    })(), System::ArgumentOutOfRangeException);
     
     horizontalRuleFormat->set_Height(0);
     horizontalRuleFormat->set_Height(1584);
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&horizontalRuleFormat]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&horizontalRuleFormat]() -> void
     {
         horizontalRuleFormat->set_Height(-1);
-    }))(), System::ArgumentOutOfRangeException);
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&horizontalRuleFormat]() -> void
+    })(), System::ArgumentOutOfRangeException);
+    ASSERT_THROW(static_cast<std::function<void()>>([&horizontalRuleFormat]() -> void
     {
         horizontalRuleFormat->set_Height(1585);
-    }))(), System::ArgumentOutOfRangeException);
+    })(), System::ArgumentOutOfRangeException);
 }
 
 namespace gtest_test
@@ -1160,10 +1160,10 @@ void ExDocumentBuilder::CreateColumnBookmark()
     builder->EndColumnBookmark(u"MyBookmark_1");
     builder->EndColumnBookmark(u"MyBookmark_1");
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&builder]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&builder]() -> void
     {
         builder->EndColumnBookmark(u"BadEndBookmark");
-    }))(), System::InvalidOperationException);
+    })(), System::InvalidOperationException);
     //ExSkip
     
     builder->InsertCell();
@@ -3542,10 +3542,10 @@ void ExDocumentBuilder::InsertOleObjectException()
     auto doc = System::MakeObject<Aspose::Words::Document>();
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&builder]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&builder]() -> void
     {
         builder->InsertOleObject(u"", u"checkbox", false, true, nullptr);
-    }))(), System::ArgumentException);
+    })(), System::ArgumentException);
 }
 
 namespace gtest_test

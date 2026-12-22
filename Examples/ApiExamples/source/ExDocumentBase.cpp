@@ -193,10 +193,10 @@ void ExDocumentBase::ImportNode()
     // Every node has a parent document, which is the document that contains the node.
     // Inserting a node into a document that the node does not belong to will throw an exception.
     ASPOSE_ASSERT_NE(srcDoc->get_FirstSection()->get_Document(), dstDoc);
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&dstDoc, &srcDoc]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&dstDoc, &srcDoc]() -> void
     {
         dstDoc->AppendChild<System::SharedPtr<Aspose::Words::Section>>(srcDoc->get_FirstSection());
-    }))(), System::ArgumentException);
+    })(), System::ArgumentException);
     
     // Use the ImportNode method to create a copy of a node, which will have the document
     // that called the ImportNode method set as its new owner document.
@@ -317,10 +317,10 @@ void ExDocumentBase::BackgroundShape()
     doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"DocumentBase.BackgroundShape.FlatColor.docx"));
     
     ASSERT_EQ(doc->get_BackgroundShape()->get_FillColor().ToArgb(), System::Drawing::Color::get_LightBlue().ToArgb());
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&doc]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&doc]() -> void
     {
         doc->set_BackgroundShape(System::MakeObject<Aspose::Words::Drawing::Shape>(doc, ShapeType::Triangle));
-    }))(), System::ArgumentException);
+    })(), System::ArgumentException);
 }
 
 namespace gtest_test

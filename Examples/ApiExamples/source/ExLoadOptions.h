@@ -146,6 +146,8 @@ public:
     //ExEnd
     void IgnoreOleData();
     void RecoveryMode();
+    void LoadHwp();
+    void LoadWordPerfect();
     
 protected:
 

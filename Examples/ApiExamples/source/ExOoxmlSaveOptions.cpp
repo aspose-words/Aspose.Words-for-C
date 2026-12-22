@@ -133,10 +133,10 @@ void ExOoxmlSaveOptions::Password()
     
     // We will not be able to open this document with Microsoft Word or
     // Aspose.Words without providing the correct password.
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&doc]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&doc]() -> void
     {
         doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"OoxmlSaveOptions.Password.docx"));
-    }))(), Aspose::Words::IncorrectPasswordException);
+    })(), Aspose::Words::IncorrectPasswordException);
     
     // Open the encrypted document by passing the correct password in a LoadOptions object.
     doc = System::MakeObject<Aspose::Words::Document>(get_ArtifactsDir() + u"OoxmlSaveOptions.Password.docx", System::MakeObject<Aspose::Words::Loading::LoadOptions>(u"MyPassword"));
@@ -531,10 +531,10 @@ void ExOoxmlSaveOptions::ProgressCallback(Aspose::Words::SaveFormat saveFormat, 
     auto saveOptions = System::MakeObject<Aspose::Words::Saving::OoxmlSaveOptions>(saveFormat);
     saveOptions->set_ProgressCallback(System::MakeObject<Aspose::Words::ApiExamples::ExOoxmlSaveOptions::SavingProgressCallback>());
     
-    System::OperationCanceledException exception; ASPOSE_ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&saveOptions, &doc, &ext]() -> void
+    System::OperationCanceledException exception; ASPOSE_ASSERT_THROW(static_cast<std::function<void()>>([&saveOptions, &doc, &ext]() -> void
     {
         doc->Save(get_ArtifactsDir() + System::String::Format(u"OoxmlSaveOptions.ProgressCallback.{0}", ext), saveOptions);
-    }))(), System::OperationCanceledException, &exception)
+    })(), System::OperationCanceledException, &exception)
     
     ASSERT_TRUE(System::SafeInvoke(exception, [&](auto&& expr){return expr->get_Message().Contains(u"EstimatedProgress");}));
 }

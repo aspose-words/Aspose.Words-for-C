@@ -595,6 +595,64 @@ TEST_F(ExLoadOptions, RecoveryMode)
 
 } // namespace gtest_test
 
+void ExLoadOptions::LoadHwp()
+{
+    //ExStart:LoadHwp
+    //GistId:39543adaf4446adfab3bf796a5e45276
+    //ExFor:LoadFormat
+    //ExSummary:Shows how to load a Hancom Hangul document.
+    System::SharedPtr<Aspose::Words::FileFormatInfo> info = FileFormatUtil::DetectFileFormat(get_MyDir() + u"HWP document.hwp");
+    ASSERT_EQ(info->get_LoadFormat(), LoadFormat::Hwp);
+    
+    auto loadOptions = System::MakeObject<Aspose::Words::Loading::LoadOptions>();
+    loadOptions->set_LoadFormat(LoadFormat::Hwp);
+    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"HWP document.hwp", loadOptions);
+    
+    doc->Save(get_ArtifactsDir() + u"LoadOptions.LoadHwp.docx");
+    //ExEnd:LoadHwp
+    
+    ASSERT_GT(doc->GetText().Trim().get_Length(), 0);
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExLoadOptions, LoadHwp)
+{
+    s_instance->LoadHwp();
+}
+
+} // namespace gtest_test
+
+void ExLoadOptions::LoadWordPerfect()
+{
+    //ExStart:LoadWordPerfect
+    //GistId:39543adaf4446adfab3bf796a5e45276
+    //ExFor:LoadFormat
+    //ExSummary:Shows how to load a WordPerfect document.
+    System::SharedPtr<Aspose::Words::FileFormatInfo> info = FileFormatUtil::DetectFileFormat(get_MyDir() + u"WordPerfect document.wpd");
+    ASSERT_EQ(info->get_LoadFormat(), LoadFormat::WordPerfect);
+    
+    auto loadOptions = System::MakeObject<Aspose::Words::Loading::LoadOptions>();
+    loadOptions->set_LoadFormat(LoadFormat::WordPerfect);
+    auto doc = System::MakeObject<Aspose::Words::Document>(get_MyDir() + u"WordPerfect document.wpd", loadOptions);
+    
+    doc->Save(get_ArtifactsDir() + u"LoadOptions.LoadWordPerfect.docx");
+    //ExEnd:LoadWordPerfect
+    
+    ASSERT_GT(doc->GetText().Trim().get_Length(), 0);
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExLoadOptions, LoadWordPerfect)
+{
+    s_instance->LoadWordPerfect();
+}
+
+} // namespace gtest_test
+
 } // namespace ApiExamples
 } // namespace Words
 } // namespace Aspose

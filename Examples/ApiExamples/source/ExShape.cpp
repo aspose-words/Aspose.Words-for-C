@@ -2053,10 +2053,10 @@ void ExShape::OfficeMathDisplayException()
     auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 0, true));
     officeMath->set_DisplayType(OfficeMathDisplayType::Display);
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&officeMath]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&officeMath]() -> void
     {
         officeMath->set_Justification(OfficeMathJustification::Inline);
-    }))(), System::ArgumentException);
+    })(), System::ArgumentException);
 }
 
 namespace gtest_test
@@ -2137,10 +2137,10 @@ void ExShape::CannotBeSetDisplayWithInlineJustification()
     auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 0, true));
     officeMath->set_DisplayType(OfficeMathDisplayType::Display);
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&officeMath]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&officeMath]() -> void
     {
         officeMath->set_Justification(OfficeMathJustification::Inline);
-    }))(), System::ArgumentException);
+    })(), System::ArgumentException);
 }
 
 namespace gtest_test
@@ -2160,10 +2160,10 @@ void ExShape::CannotBeSetInlineDisplayWithJustification()
     auto officeMath = System::ExplicitCast<Aspose::Words::Math::OfficeMath>(doc->GetChild(NodeType::OfficeMath, 0, true));
     officeMath->set_DisplayType(OfficeMathDisplayType::Inline);
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&officeMath]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&officeMath]() -> void
     {
         officeMath->set_Justification(OfficeMathJustification::Center);
-    }))(), System::ArgumentException);
+    })(), System::ArgumentException);
 }
 
 namespace gtest_test
@@ -2343,7 +2343,7 @@ struct ExShape_MarkupLanguageForDifferentMsWordVersions : public ExShape, public
             std::make_tuple(MsWordVersion::Word2000, ShapeMarkupLanguage::Vml),
             std::make_tuple(MsWordVersion::Word2002, ShapeMarkupLanguage::Vml),
             std::make_tuple(MsWordVersion::Word2003, ShapeMarkupLanguage::Vml),
-            std::make_tuple(MsWordVersion::Word2007, ShapeMarkupLanguage::Vml),
+            std::make_tuple(MsWordVersion::Word2007, ShapeMarkupLanguage::Dml),
             std::make_tuple(MsWordVersion::Word2010, ShapeMarkupLanguage::Dml),
             std::make_tuple(MsWordVersion::Word2013, ShapeMarkupLanguage::Dml),
             std::make_tuple(MsWordVersion::Word2016, ShapeMarkupLanguage::Dml),
@@ -4553,6 +4553,55 @@ namespace gtest_test
 TEST_F(ExShape, ShadowFormatTransparency)
 {
     s_instance->ShadowFormatTransparency();
+}
+
+} // namespace gtest_test
+
+void ExShape::TextureTile()
+{
+    //ExStart:TextureTile
+    //GistId:39543adaf4446adfab3bf796a5e45276
+    //ExFor:Fill.TextureTile
+    //ExFor:Fill.TextureHorizontalScale
+    //ExFor:Fill.TextureVerticalScale
+    //ExSummary:Shows how to scale a tiled texture fill of a shape.
+    auto doc = System::MakeObject<Aspose::Words::Document>();
+    auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
+    
+    System::SharedPtr<Aspose::Words::Drawing::Shape> shape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(200), static_cast<double>(200));
+    shape->get_Fill()->PresetTextured(PresetTexture::Canvas);
+    
+    System::SharedPtr<Aspose::Words::Drawing::Fill> fill = shape->get_Fill();
+    
+    // Check whether the shape's fill is a tiled texture before scaling it.
+    if (fill->get_TextureTile())
+    {
+        // A scale of 1 is equivalent to 100%. Values can exceed 100%.
+        fill->set_TextureHorizontalScale(0.5);
+        fill->set_TextureVerticalScale(2.15);
+    }
+    
+    // Use the compliance option to define the shape using DML
+    // to keep the texture scale properties after the document saves.
+    auto saveOptions = System::MakeObject<Aspose::Words::Saving::OoxmlSaveOptions>();
+    saveOptions->set_Compliance(OoxmlCompliance::Iso29500_2008_Strict);
+    doc->Save(get_ArtifactsDir() + u"Shape.TextureTile.docx", saveOptions);
+    //ExEnd:TextureTile
+    
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Shape.TextureTile.docx"));
+    fill = (System::ExplicitCast<Aspose::Words::Drawing::Shape>(doc->GetChild(NodeType::Shape, 0, true)))->get_Fill();
+    
+    ASSERT_TRUE(fill->get_TextureTile());
+    ASSERT_NEAR(fill->get_TextureHorizontalScale(), 0.5, 0.01);
+    ASSERT_NEAR(fill->get_TextureVerticalScale(), 2.15, 0.01);
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExShape, TextureTile)
+{
+    s_instance->TextureTile();
 }
 
 } // namespace gtest_test

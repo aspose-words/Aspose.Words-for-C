@@ -1660,10 +1660,10 @@ void ExField::InsertFieldWithFieldBuilderException()
     
     auto fieldBuilder = System::MakeObject<Aspose::Words::Fields::FieldBuilder>(FieldType::FieldIncludeText);
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&fieldBuilder, &argumentBuilder, &run]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&fieldBuilder, &argumentBuilder, &run]() -> void
     {
         fieldBuilder->AddArgument(argumentBuilder)->AddArgument(u"=")->AddArgument(u"BestField")->AddArgument(10)->AddArgument(20.0)->BuildAndInsert(run);
-    }))(), System::ArgumentException);
+    })(), System::ArgumentException);
 }
 
 namespace gtest_test

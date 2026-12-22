@@ -1251,18 +1251,18 @@ void ExLists::GetCustomNumberStyleFormat()
     ASSERT_EQ(ListLevel::GetEffectiveValue(5, NumberStyle::Custom, customNumberStyleFormat), u"005");
     //ExEnd
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&customNumberStyleFormat]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&customNumberStyleFormat]() -> void
     {
         ListLevel::GetEffectiveValue(5, NumberStyle::LowercaseRoman, customNumberStyleFormat);
-    }))(), System::ArgumentException);
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([]() -> void
+    })(), System::ArgumentException);
+    ASSERT_THROW(static_cast<std::function<void()>>([]() -> void
     {
         ListLevel::GetEffectiveValue(5, NumberStyle::Custom, nullptr);
-    }))(), System::ArgumentException);
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([]() -> void
+    })(), System::ArgumentException);
+    ASSERT_THROW(static_cast<std::function<void()>>([]() -> void
     {
         ListLevel::GetEffectiveValue(5, NumberStyle::Custom, u"....");
-    }))(), System::ArgumentException);
+    })(), System::ArgumentException);
 }
 
 namespace gtest_test

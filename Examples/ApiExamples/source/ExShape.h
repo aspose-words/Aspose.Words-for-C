@@ -229,6 +229,7 @@ public:
     void Hidden();
     void CommandButtonCaption();
     void ShadowFormatTransparency();
+    void TextureTile();
     
 protected:
 
