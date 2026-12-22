@@ -12,4 +12,10 @@ class SkipException : public ::std::runtime_error {
   SkipException() : runtime_error("skipped") {}
 };
 
+// Exception which will mark test case as succeeded
+class SuccessException : public ::std::runtime_error {
+ public:
+  SuccessException() : runtime_error("passed") {}
+};
+
 }

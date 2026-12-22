@@ -323,6 +323,12 @@ class SkipException : public ::std::runtime_error {
   SkipException() : runtime_error("skipped") {}
 };
 
+// Exception which will mark test case as succeeded
+class SuccessException : public ::std::runtime_error {
+ public:
+  SuccessException() : runtime_error("passed") {}
+};
+
 }
 
 #endif // GTEST_INCLUDE_GTEST_GTEST_SKIP_EXCEPTION_H_
@@ -3986,6 +3992,10 @@ Result HandleExceptionsInMethodIfSupported(
     } catch (const SkipException& e) {  // NOLINT
       internal::ReportFailureInUnknownLocation(
           TestPartResult::kSkip,
+          FormatCxxExceptionMessage(e.what(), location));
+    } catch (const SuccessException& e) {  // NOLINT
+      internal::ReportFailureInUnknownLocation(
+          TestPartResult::kSuccess,
           FormatCxxExceptionMessage(e.what(), location));
     } catch (const std::exception& e) {  // NOLINT
       internal::ReportFailureInUnknownLocation(
