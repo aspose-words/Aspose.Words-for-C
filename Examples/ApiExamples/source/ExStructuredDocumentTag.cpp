@@ -1145,10 +1145,10 @@ void ExStructuredDocumentTag::AccessToBuildingBlockPropertiesFromPlainTextSdt()
     auto plainTextSdt = System::ExplicitCast<Aspose::Words::Markup::StructuredDocumentTag>(doc->GetChild(NodeType::StructuredDocumentTag, 1, true));
     
     ASSERT_EQ(plainTextSdt->get_SdtType(), SdtType::PlainText);
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&plainTextSdt]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&plainTextSdt]() -> void
     {
         System::String _ = plainTextSdt->get_BuildingBlockGallery();
-    }))(), System::InvalidOperationException) << "BuildingBlockType is only accessible for BuildingBlockGallery SDT type.";
+    })(), System::InvalidOperationException) << "BuildingBlockType is only accessible for BuildingBlockGallery SDT type.";
 }
 
 namespace gtest_test

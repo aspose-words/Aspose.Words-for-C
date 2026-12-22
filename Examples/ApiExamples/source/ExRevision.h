@@ -82,6 +82,7 @@ public:
     void IgnoreStoreItemId();
     void RevisionCellColor();
     void CompareListDefinitions(bool isCompareListDefinitions);
+    void CommentColorByAuthor();
     
 };
 

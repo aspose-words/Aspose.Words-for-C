@@ -689,10 +689,10 @@ void ExRevision::CompareDocumentWithRevisions()
     docWithRevision->StartTrackRevisions(u"John Doe");
     builder->Writeln(u"This is a revision.");
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&docWithRevision, &doc1]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&docWithRevision, &doc1]() -> void
     {
         docWithRevision->Compare(doc1, u"John Doe", System::DateTime::get_Now());
-    }))(), System::InvalidOperationException);
+    })(), System::InvalidOperationException);
 }
 
 namespace gtest_test
@@ -1108,6 +1108,47 @@ TEST_P(ExRevision_CompareListDefinitions, Test)
 }
 
 INSTANTIATE_TEST_SUITE_P(, ExRevision_CompareListDefinitions, ::testing::ValuesIn(ExRevision_CompareListDefinitions::TestCases()));
+
+} // namespace gtest_test
+
+void ExRevision::CommentColorByAuthor()
+{
+    //ExStart:CommentColorByAuthor
+    //GistId:39543adaf4446adfab3bf796a5e45276
+    //ExFor:RevisionOptions.CommentColor
+    //ExSummary:Shows how to render comments of each author in a different color.
+    auto doc = System::MakeObject<Aspose::Words::Document>();
+    auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
+    
+    builder->Write(u"Hello world!");
+    auto comment = System::MakeObject<Aspose::Words::Comment>(doc, u"John Doe", u"J.D.", System::DateTime::get_Now());
+    comment->SetText(u"Comment from John.");
+    builder->get_CurrentParagraph()->AppendChild<System::SharedPtr<Aspose::Words::Comment>>(comment);
+    
+    builder->Writeln();
+    builder->Write(u"Hello again!");
+    comment = System::MakeObject<Aspose::Words::Comment>(doc, u"Jane Doe", u"J.D.", System::DateTime::get_Now());
+    comment->SetText(u"Comment from Jane.");
+    builder->get_CurrentParagraph()->AppendChild<System::SharedPtr<Aspose::Words::Comment>>(comment);
+    
+    // Similar to Microsoft Word, the "ByAuthor" color affects regular comments as well as revision comments.
+    // Comment balloons of different authors are rendered in different colors.
+    doc->get_LayoutOptions()->get_RevisionOptions()->set_CommentColor(RevisionColor::ByAuthor);
+    
+    // This option is only applicable to formats such as .pdf or .jpg.
+    doc->Save(get_ArtifactsDir() + u"Revision.CommentColorByAuthor.pdf");
+    //ExEnd:CommentColorByAuthor
+    
+    ASSERT_EQ(doc->get_LayoutOptions()->get_RevisionOptions()->get_CommentColor(), RevisionColor::ByAuthor);
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExRevision, CommentColorByAuthor)
+{
+    s_instance->CommentColorByAuthor();
+}
 
 } // namespace gtest_test
 

@@ -291,10 +291,10 @@ void ExDigitalSignatureUtil::IncorrectDecryptionPassword()
     signOptions->set_SignTime(System::DateTime::get_Now());
     signOptions->set_DecryptionPassword(u"docPassword1");
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&signOptions, &outputFileName, &doc, &certificateHolder]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&signOptions, &outputFileName, &doc, &certificateHolder]() -> void
     {
         DigitalSignatureUtil::Sign(doc->get_OriginalFileName(), outputFileName, certificateHolder, signOptions);
-    }))(), Aspose::Words::IncorrectPasswordException) << "The document password is incorrect.";
+    })(), Aspose::Words::IncorrectPasswordException) << "The document password is incorrect.";
 }
 
 namespace gtest_test
@@ -314,10 +314,10 @@ void ExDigitalSignatureUtil::NoArgumentsForSing()
     signOptions->set_SignTime(System::DateTime::get_Now());
     signOptions->set_DecryptionPassword(System::String::Empty);
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&signOptions]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&signOptions]() -> void
     {
         DigitalSignatureUtil::Sign(System::String::Empty, System::String::Empty, nullptr, signOptions);
-    }))(), System::ArgumentException);
+    })(), System::ArgumentException);
 }
 
 namespace gtest_test
@@ -340,10 +340,10 @@ void ExDigitalSignatureUtil::NoCertificateForSign()
     signOptions->set_SignTime(System::DateTime::get_Now());
     signOptions->set_DecryptionPassword(u"docPassword");
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&signOptions, &outputFileName, &doc]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&signOptions, &outputFileName, &doc]() -> void
     {
         DigitalSignatureUtil::Sign(doc->get_OriginalFileName(), outputFileName, nullptr, signOptions);
-    }))(), System::ArgumentNullException);
+    })(), System::ArgumentNullException);
 }
 
 namespace gtest_test

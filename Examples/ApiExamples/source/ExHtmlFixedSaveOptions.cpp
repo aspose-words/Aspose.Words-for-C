@@ -585,10 +585,10 @@ TEST_F(ExHtmlFixedSaveOptions, PageMargins)
 void ExHtmlFixedSaveOptions::PageMarginsException()
 {
     auto saveOptions = System::MakeObject<Aspose::Words::Saving::HtmlFixedSaveOptions>();
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&saveOptions]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&saveOptions]() -> void
     {
         saveOptions->set_PageMargins(-1);
-    }))(), System::ArgumentException);
+    })(), System::ArgumentException);
 }
 
 namespace gtest_test

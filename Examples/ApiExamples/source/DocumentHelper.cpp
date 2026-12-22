@@ -101,8 +101,7 @@ void DocumentHelper::FindTextInFile(System::String path, System::String expressi
             if (line.Contains(expression))
             {
                 std::cout << line << std::endl;
-                SUCCEED();
-                return;
+                ASSERT_PASS();
             }
         }
         

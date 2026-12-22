@@ -486,10 +486,10 @@ void ExDocument::LoadEncrypted()
     System::SharedPtr<Aspose::Words::Document> doc;
     
     // Aspose.Words throw an exception if we try to open an encrypted document without its password.
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&doc]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&doc]() -> void
     {
         doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Encrypted.docx"));
-    }))(), Aspose::Words::IncorrectPasswordException);
+    })(), Aspose::Words::IncorrectPasswordException);
     
     // When loading such a document, the password is passed to the document's constructor using a LoadOptions object.
     auto options = System::MakeObject<Aspose::Words::Loading::LoadOptions>(u"docPassword");
@@ -749,10 +749,10 @@ void ExDocument::AppendDocumentFromAutomation()
     {
         auto srcDoc = System::MakeObject<Aspose::Words::Document>();
         
-        ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([]() -> void
+        ASSERT_THROW(static_cast<std::function<void()>>([]() -> void
         {
             System::MakeObject<Aspose::Words::Document>(System::String(u"C:\\DetailsList.doc"));
-        }))(), System::IO::FileNotFoundException);
+        })(), System::IO::FileNotFoundException);
         
         // Append the source document at the end of the destination document.
         doc->AppendDocument(srcDoc, ImportFormatMode::UseDestinationStyles);
@@ -764,10 +764,10 @@ void ExDocument::AppendDocumentFromAutomation()
         // if this is the second document or above being appended.
         if (i > 1)
         {
-            ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&i, &doc]() -> void
+            ASSERT_THROW(static_cast<std::function<void()>>([&i, &doc]() -> void
             {
                 doc->get_Sections()->idx_get(i)->get_HeadersFooters()->LinkToPrevious(false);
-            }))(), System::NullReferenceException);
+            })(), System::NullReferenceException);
         }
     }
 }
@@ -1669,10 +1669,10 @@ void ExDocument::HyphenationZoneException()
 {
     auto doc = System::MakeObject<Aspose::Words::Document>();
     
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&doc]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&doc]() -> void
     {
         doc->get_HyphenationOptions()->set_HyphenationZone(0);
-    }))(), System::ArgumentOutOfRangeException);
+    })(), System::ArgumentOutOfRangeException);
 }
 
 namespace gtest_test

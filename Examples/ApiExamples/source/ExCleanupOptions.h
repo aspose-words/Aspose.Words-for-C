@@ -22,6 +22,7 @@ public:
 
     void RemoveUnusedResources();
     void RemoveDuplicateStyles();
+    void SymbolicFonts();
     
 };
 

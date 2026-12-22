@@ -3,9 +3,19 @@
 #include <testing/test_predicates.h>
 #include <system/test_tools/test_tools.h>
 #include <system/test_tools/compare.h>
-#include <system/string.h>
+#include <system/linq/enumerable.h>
+#include <system/func.h>
+#include <system/enumerator_adapter.h>
+#include <system/console.h>
+#include <system/collections/list.h>
+#include <system/collections/ienumerable.h>
+#include <system/array.h>
+#include <iostream>
+#include <functional>
 #include <drawing/color.h>
 #include <cstdint>
+#include <Aspose.Words.Cpp/Model/Text/RunCollection.h>
+#include <Aspose.Words.Cpp/Model/Text/Run.h>
 #include <Aspose.Words.Cpp/Model/Text/ParagraphFormat.h>
 #include <Aspose.Words.Cpp/Model/Text/ParagraphCollection.h>
 #include <Aspose.Words.Cpp/Model/Text/Paragraph.h>
@@ -16,6 +26,9 @@
 #include <Aspose.Words.Cpp/Model/Styles/Style.h>
 #include <Aspose.Words.Cpp/Model/Sections/Section.h>
 #include <Aspose.Words.Cpp/Model/Sections/Body.h>
+#include <Aspose.Words.Cpp/Model/Saving/SaveOutputParameters.h>
+#include <Aspose.Words.Cpp/Model/Nodes/NodeType.h>
+#include <Aspose.Words.Cpp/Model/Nodes/NodeCollection.h>
 #include <Aspose.Words.Cpp/Model/Lists/ListCollection.h>
 #include <Aspose.Words.Cpp/Model/Lists/List.h>
 #include <Aspose.Words.Cpp/Model/Document/DocumentBuilder.h>
@@ -175,6 +188,80 @@ namespace gtest_test
 TEST_F(ExCleanupOptions, RemoveDuplicateStyles)
 {
     s_instance->RemoveDuplicateStyles();
+}
+
+} // namespace gtest_test
+
+void ExCleanupOptions::SymbolicFonts()
+{
+    //ExStart:SymbolicFonts
+    //GistId:39543adaf4446adfab3bf796a5e45276
+    //ExFor:CleanupOptions.SymbolicFonts
+    //ExSummary:Shows how to replace text formatted with symbolic fonts (Symbol, Wingdings, etc.) with Unicode text.
+    auto doc = System::MakeObject<Aspose::Words::Document>(System::String(get_MyDir() + u"Rendering.docx"));
+    
+    // Symbolic fonts display characters with glyphs of their own. For example, the "Symbol" font
+    // displays the U+F057 character as "Ω", so the text loses its meaning without the font.
+    System::ArrayPtr<System::String> symbolicFonts = System::MakeArray<System::String>({u"Symbol", u"Wingdings"});
+    auto Describe = [](System::SharedPtr<Aspose::Words::Run> run) -> System::String
+    {
+        return System::String::Format(u"\"{0}\" ({1}), font \"{2}\"", run->get_Text(), System::String::Join(u" ", run->get_Text().ToCharArray()->LINQ_Select(static_cast<System::Func<char16_t, System::String>>(static_cast<std::function<System::String(char16_t c)>>([](char16_t c) -> System::String
+        {
+            return System::String::Format(u"U+{0:X4}", (int32_t)c);
+        })))), run->get_Font()->get_Name());
+    };
+    
+    auto paragraphs = System::MakeObject<System::Collections::Generic::List<System::SharedPtr<Aspose::Words::Paragraph>>>();
+    for (auto&& run : System::IterateOver<Aspose::Words::Run>(doc->GetChildNodes(NodeType::Run, true)))
+    {
+        if (!symbolicFonts->LINQ_Contains(run->get_Font()->get_Name()))
+        {
+            continue;
+        }
+        
+        std::cout << System::String::Format(u"Before: {0}", Describe(run)) << std::endl;
+        if (!paragraphs->Contains(run->get_ParentParagraph()))
+        {
+            paragraphs->Add(run->get_ParentParagraph());
+        }
+    }
+    
+    // Replace the symbolic text with the equivalent Unicode text formatted with appropriate Unicode fonts.
+    auto cleanupOptions = System::MakeObject<Aspose::Words::CleanupOptions>();
+    cleanupOptions->set_SymbolicFonts(true);
+    doc->Cleanup(cleanupOptions);
+    
+    // The same paragraphs now show the symbols as regular Unicode characters, for example, "Ω" is U+03A9.
+    for (auto&& paragraph : paragraphs)
+    {
+        for (auto&& run : System::IterateOver<Aspose::Words::Run>(paragraph->get_Runs()))
+        {
+            if (run->get_Text().ToCharArray()->LINQ_Any(static_cast<System::Func<char16_t, bool>>(static_cast<std::function<bool(char16_t c)>>([](char16_t c) -> bool
+            {
+                return c > 0x7F;
+            }))))
+            {
+                std::cout << System::String::Format(u"After: {0}", Describe(run)) << std::endl;
+            }
+        }
+    }
+    
+    doc->Save(get_ArtifactsDir() + u"CleanupOptions.SymbolicFonts.docx");
+    //ExEnd:SymbolicFonts
+    
+    ASSERT_GT(paragraphs->get_Count(), 0);
+    ASSERT_FALSE(doc->GetChildNodes(NodeType::Run, true)->LINQ_Cast<System::SharedPtr<Aspose::Words::Run>>()->LINQ_Any(static_cast<System::Func<System::SharedPtr<Aspose::Words::Run>, bool>>(static_cast<std::function<bool(System::SharedPtr<Aspose::Words::Run> r)>>([&symbolicFonts](System::SharedPtr<Aspose::Words::Run> r) -> bool
+    {
+        return symbolicFonts->LINQ_Contains(r->get_Font()->get_Name());
+    }))));
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExCleanupOptions, SymbolicFonts)
+{
+    s_instance->SymbolicFonts();
 }
 
 } // namespace gtest_test

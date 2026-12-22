@@ -311,10 +311,10 @@ void ExEditableRange::IncorrectStructureException()
     auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
     
     // Assert that isn't valid structure for the current document.
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&builder]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&builder]() -> void
     {
         builder->EndEditableRange();
-    }))(), System::InvalidOperationException);
+    })(), System::InvalidOperationException);
     
     builder->StartEditableRange();
 }

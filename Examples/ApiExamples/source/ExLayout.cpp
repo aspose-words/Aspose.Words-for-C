@@ -276,10 +276,10 @@ void ExLayout::LayoutEnumerator()
     layoutEnumerator->MoveParent(LayoutEntityType::Page);
     
     ASSERT_EQ(layoutEnumerator->get_Type(), LayoutEntityType::Page);
-    ASSERT_THROW(System::Action<>(static_cast<std::function<void()>>([&layoutEnumerator]() -> void
+    ASSERT_THROW(static_cast<std::function<void()>>([&layoutEnumerator]() -> void
     {
         std::cout << layoutEnumerator->get_Text() << std::endl;
-    }))(), System::InvalidOperationException);
+    })(), System::InvalidOperationException);
     
     // We can call this method to make sure that the enumerator will be at the first layout entity.
     layoutEnumerator->Reset();

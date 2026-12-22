@@ -463,8 +463,7 @@ void ExFontSettings::DisableFontSubstitution()
         System::SharedPtr<System::Text::RegularExpressions::Match> match = reg->Match(fontWarning->get_Description());
         if (match->get_Success())
         {
-            SUCCEED();
-            return;
+            ASSERT_PASS();
         }
     }
 }
