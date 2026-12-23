@@ -165,6 +165,11 @@ public:
     void DoclingJson();
     void RemoveCustomizations();
     void ReadabilityStatisticsFleschScores();
+    void RemoveDocumentInformation();
+    void RemoveHiddenDocumentInformation();
+    void RemoveCustomXmlAndHeadersFooters();
+    void RemoveDocumentPersonalInformation();
+    void RemoveAllDocumentInformation();
     
 protected:
 

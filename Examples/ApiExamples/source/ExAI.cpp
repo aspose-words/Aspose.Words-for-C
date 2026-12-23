@@ -120,7 +120,7 @@ void ExAI::AiTranslate()
     // Use Google generative language models.
     System::SharedPtr<Aspose::Words::AI::AiModel> model = AiModel::Create(AiModelType::GeminiFlashLatest)->WithApiKey(apiKey);
     
-    System::SharedPtr<Aspose::Words::Document> translatedDoc = model->Translate(doc, Language::Arabic);
+    System::SharedPtr<Aspose::Words::Document> translatedDoc = model->Translate(doc, AI::Language::Arabic);
     translatedDoc->Save(get_ArtifactsDir() + u"AI.AiTranslate.docx");
     //ExEnd:AiTranslate
 }

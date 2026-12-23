@@ -2440,11 +2440,10 @@ void ExHtmlSaveOptions::ProgressCallback(Aspose::Words::SaveFormat saveFormat, S
     auto saveOptions = System::MakeObject<Aspose::Words::Saving::HtmlSaveOptions>(saveFormat);
     saveOptions->set_ProgressCallback(System::MakeObject<Aspose::Words::ApiExamples::ExHtmlSaveOptions::SavingProgressCallback>());
     
-    System::OperationCanceledException exception; ASPOSE_ASSERT_THROW(static_cast<std::function<void()>>([&saveOptions, &doc, &ext]() -> void
+    auto exception = [&](){ System::OperationCanceledException __exc; [&]() -> void { ASPOSE_ASSERT_THROW(static_cast<std::function<void()>>([&saveOptions, &doc, &ext]() -> void
     {
         doc->Save(get_ArtifactsDir() + System::String::Format(u"HtmlSaveOptions.ProgressCallback.{0}", ext), saveOptions);
-    })(), System::OperationCanceledException, &exception)
-    
+    })(), System::OperationCanceledException, &__exc); }(); return __exc; }();
     ASSERT_TRUE(System::SafeInvoke(exception, [&](auto&& expr){return expr->get_Message().Contains(u"EstimatedProgress");}));
 }
 

@@ -17,6 +17,7 @@
 #include <system/io/file.h>
 #include <system/io/directory_info.h>
 #include <system/io/directory.h>
+#include <system/guid.h>
 #include <system/globalization/culture_info.h>
 #include <system/func.h>
 #include <system/exceptions.h>
@@ -76,6 +77,7 @@
 #include <Aspose.Words.Cpp/Model/Sections/PageSetup.h>
 #include <Aspose.Words.Cpp/Model/Sections/Orientation.h>
 #include <Aspose.Words.Cpp/Model/Sections/Margins.h>
+#include <Aspose.Words.Cpp/Model/Sections/HeaderFooterType.h>
 #include <Aspose.Words.Cpp/Model/Sections/HeaderFooterCollection.h>
 #include <Aspose.Words.Cpp/Model/Sections/Body.h>
 #include <Aspose.Words.Cpp/Model/Saving/XamlFixedSaveOptions.h>
@@ -87,12 +89,16 @@
 #include <Aspose.Words.Cpp/Model/Saving/DoclingSaveOptions.h>
 #include <Aspose.Words.Cpp/Model/Revisions/RevisionCollection.h>
 #include <Aspose.Words.Cpp/Model/Revisions/Revision.h>
+#include <Aspose.Words.Cpp/Model/Properties/DocumentProperty.h>
+#include <Aspose.Words.Cpp/Model/Properties/CustomDocumentProperties.h>
 #include <Aspose.Words.Cpp/Model/Properties/BuiltInDocumentProperties.h>
 #include <Aspose.Words.Cpp/Model/Nodes/NodeType.h>
 #include <Aspose.Words.Cpp/Model/Nodes/NodeCollection.h>
 #include <Aspose.Words.Cpp/Model/Nodes/Node.h>
 #include <Aspose.Words.Cpp/Model/Nodes/CompositeNode.h>
 #include <Aspose.Words.Cpp/Model/Markup/Sdt/StructuredDocumentTag.h>
+#include <Aspose.Words.Cpp/Model/Markup/CustomXmlPartCollection.h>
+#include <Aspose.Words.Cpp/Model/Markup/CustomXmlPart.h>
 #include <Aspose.Words.Cpp/Model/Markup/CustomPart.h>
 #include <Aspose.Words.Cpp/Model/Loading/LoadOptions.h>
 #include <Aspose.Words.Cpp/Model/Lists/ListLabel.h>
@@ -128,6 +134,7 @@
 #include <Aspose.Words.Cpp/Model/Document/WarningInfoCollection.h>
 #include <Aspose.Words.Cpp/Model/Document/WarningInfo.h>
 #include <Aspose.Words.Cpp/Model/Document/SubDocument.h>
+#include <Aspose.Words.Cpp/Model/Document/RemoveDocumentInformationType.h>
 #include <Aspose.Words.Cpp/Model/Document/ReadabilityStatistics.h>
 #include <Aspose.Words.Cpp/Model/Document/ProtectionType.h>
 #include <Aspose.Words.Cpp/Model/Document/PageExtractOptions.h>
@@ -2309,15 +2316,23 @@ void ExDocument::RemovePersonalInformation(bool saveWithoutPersonalInfo)
     // Privacy Options -> "Remove personal information from file properties on save" in Microsoft Word.
     doc->set_RemovePersonalInformation(saveWithoutPersonalInfo);
     
-    // This option will not take effect during a save operation made using Aspose.Words.
-    // Personal data will be removed from our document with the flag set when we save it manually using Microsoft Word.
+    // This option will take effect during a save operation made using Aspose.Words.
+    // Personal data will be removed from our document with the flag set when we save it.
     doc->Save(get_ArtifactsDir() + u"Document.RemovePersonalInformation.docx");
     doc = System::MakeObject<Aspose::Words::Document>(System::String(get_ArtifactsDir() + u"Document.RemovePersonalInformation.docx"));
     
     ASPOSE_ASSERT_EQ(doc->get_RemovePersonalInformation(), saveWithoutPersonalInfo);
-    ASSERT_EQ(doc->get_BuiltInDocumentProperties()->get_Author(), u"John Doe");
-    ASSERT_EQ(doc->get_BuiltInDocumentProperties()->get_Company(), u"Placeholder Inc.");
     ASSERT_EQ(doc->get_Revisions()->idx_get(0)->get_Author(), u"John Doe");
+    if (saveWithoutPersonalInfo)
+    {
+        ASSERT_EQ(doc->get_BuiltInDocumentProperties()->get_Author(), u"");
+        ASSERT_EQ(doc->get_BuiltInDocumentProperties()->get_Company(), u"");
+    }
+    else
+    {
+        ASSERT_EQ(doc->get_BuiltInDocumentProperties()->get_Author(), u"John Doe");
+        ASSERT_EQ(doc->get_BuiltInDocumentProperties()->get_Company(), u"Placeholder Inc.");
+    }
     //ExEnd
 }
 
@@ -3695,6 +3710,194 @@ namespace gtest_test
 TEST_F(ExDocument, ReadabilityStatisticsFleschScores)
 {
     s_instance->ReadabilityStatisticsFleschScores();
+}
+
+} // namespace gtest_test
+
+void ExDocument::RemoveDocumentInformation()
+{
+    //ExStart:RemoveDocumentInformation
+    //GistId:9d5c214992b3d914940d54f07c06d166
+    //ExFor:Document.RemoveDocumentInformation
+    //ExFor:RemoveDocumentInformationType
+    //ExSummary:Shows how to remove comments and document properties and accept tracked changes in one operation.
+    auto doc = System::MakeObject<Aspose::Words::Document>();
+    auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
+    builder->Write(u"Original content. ");
+    
+    auto comment = System::MakeObject<Aspose::Words::Comment>(doc, u"Reviewer", u"R", System::DateTime(2026, 12, 1));
+    comment->SetText(u"Please review this document.");
+    builder->get_CurrentParagraph()->AppendChild<System::SharedPtr<Aspose::Words::Comment>>(comment);
+    
+    doc->get_BuiltInDocumentProperties()->set_Author(u"Author");
+    doc->get_CustomDocumentProperties()->Add(u"Review status", System::String(u"Draft"));
+    
+    doc->set_TrackRevisions(true);
+    doc->StartTrackRevisions(u"Reviewer", System::DateTime(2026, 12, 1));
+    builder->Writeln(u"Reviewed content.");
+    doc->StopTrackRevisions();
+    
+    // Combine the categories to clean up in a single call.
+    doc->RemoveDocumentInformation(RemoveDocumentInformationType::Comments | RemoveDocumentInformationType::Revisions | RemoveDocumentInformationType::DocumentProperties);
+    
+    System::String outputPath = get_ArtifactsDir() + u"Document.RemoveDocumentInformation.docx";
+    doc->Save(outputPath);
+    //ExEnd:RemoveDocumentInformation
+    
+    doc = System::MakeObject<Aspose::Words::Document>(System::String(outputPath));
+    ASSERT_EQ(doc->GetChildNodes(NodeType::Comment, true)->get_Count(), 0);
+    ASSERT_EQ(doc->get_Revisions()->get_Count(), 0);
+    ASSERT_FALSE(doc->get_TrackRevisions());
+    ASSERT_TRUE(doc->get_Range()->get_Text()->Contains(u"Reviewed content."));
+    ASSERT_EQ(doc->get_BuiltInDocumentProperties()->get_Author(), System::String::Empty);
+    ASSERT_EQ(doc->get_CustomDocumentProperties()->get_Count(), 0);
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExDocument, RemoveDocumentInformation)
+{
+    s_instance->RemoveDocumentInformation();
+}
+
+} // namespace gtest_test
+
+void ExDocument::RemoveHiddenDocumentInformation()
+{
+    //ExStart:RemoveHiddenDocumentInformation
+    //GistId:9d5c214992b3d914940d54f07c06d166
+    //ExFor:RemoveDocumentInformationType
+    //ExSummary:Shows how to remove hidden text and shapes while keeping visible content.
+    auto doc = System::MakeObject<Aspose::Words::Document>();
+    auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
+    builder->Writeln(u"Visible text.");
+    builder->get_Font()->set_Hidden(true);
+    builder->Writeln(u"Hidden text.");
+    builder->get_Font()->set_Hidden(false);
+    
+    System::SharedPtr<Aspose::Words::Drawing::Shape> visibleShape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(100), static_cast<double>(50));
+    System::SharedPtr<Aspose::Words::Drawing::Shape> hiddenShape = builder->InsertShape(ShapeType::Rectangle, static_cast<double>(100), static_cast<double>(50));
+    hiddenShape->set_Hidden(true);
+    
+    doc->RemoveDocumentInformation(RemoveDocumentInformationType::HiddenText | RemoveDocumentInformationType::HiddenShapes);
+    //ExEnd:RemoveHiddenDocumentInformation
+    
+    ASSERT_TRUE(doc->get_Range()->get_Text()->Contains(u"Visible text."));
+    ASSERT_FALSE(doc->get_Range()->get_Text().Contains(u"Hidden text."));
+    System::SharedPtr<Aspose::Words::NodeCollection> shapes = doc->GetChildNodes(NodeType::Shape, true);
+    ASSERT_EQ(shapes->get_Count(), 1);
+    ASPOSE_ASSERT_SAME(visibleShape, shapes->idx_get(0));
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExDocument, RemoveHiddenDocumentInformation)
+{
+    s_instance->RemoveHiddenDocumentInformation();
+}
+
+} // namespace gtest_test
+
+void ExDocument::RemoveCustomXmlAndHeadersFooters()
+{
+    //ExStart:RemoveCustomXmlAndHeadersFooters
+    //GistId:9d5c214992b3d914940d54f07c06d166
+    //ExFor:RemoveDocumentInformationType
+    //ExSummary:Shows how to remove custom XML parts, headers, footers, and watermarks from a document.
+    auto doc = System::MakeObject<Aspose::Words::Document>();
+    auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
+    builder->Writeln(u"Document body.");
+    builder->MoveToHeaderFooter(HeaderFooterType::HeaderPrimary);
+    builder->Write(u"Draft header.");
+    builder->MoveToHeaderFooter(HeaderFooterType::FooterPrimary);
+    builder->Write(u"Draft footer.");
+    doc->get_Watermark()->SetText(u"Draft");
+    doc->get_CustomXmlParts()->Add(System::Guid::NewGuid().ToString(u"B"), u"<review><status>Draft</status></review>");
+    
+    doc->RemoveDocumentInformation(RemoveDocumentInformationType::CustomXmlData | RemoveDocumentInformationType::HeadersFootersAndWatermarks);
+    //ExEnd:RemoveCustomXmlAndHeadersFooters
+    
+    ASSERT_EQ(doc->get_CustomXmlParts()->get_Count(), 0);
+    ASSERT_EQ(doc->get_FirstSection()->get_HeadersFooters()->get_Count(), 0);
+    ASSERT_EQ(doc->get_Watermark()->get_Type(), WatermarkType::None);
+    ASSERT_TRUE(doc->get_Range()->get_Text()->Contains(u"Document body."));
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExDocument, RemoveCustomXmlAndHeadersFooters)
+{
+    s_instance->RemoveCustomXmlAndHeadersFooters();
+}
+
+} // namespace gtest_test
+
+void ExDocument::RemoveDocumentPersonalInformation()
+{
+    //ExStart:RemoveDocumentPersonalInformation
+    //GistId:9d5c214992b3d914940d54f07c06d166
+    //ExFor:RemoveDocumentInformationType
+    //ExSummary:Shows how to clear personal information from a document while retaining its title.
+    auto doc = System::MakeObject<Aspose::Words::Document>();
+    doc->get_BuiltInDocumentProperties()->set_Author(u"Jane Doe");
+    doc->get_BuiltInDocumentProperties()->set_Company(u"Contoso");
+    doc->get_BuiltInDocumentProperties()->set_Title(u"Quarterly report");
+    
+    // Removing personal information also sets the document's privacy flag for subsequent saves.
+    doc->RemoveDocumentInformation(RemoveDocumentInformationType::RemovePersonalInformation);
+    //ExEnd:RemoveDocumentPersonalInformation
+    
+    ASSERT_EQ(doc->get_BuiltInDocumentProperties()->get_Author(), System::String::Empty);
+    ASSERT_EQ(doc->get_BuiltInDocumentProperties()->get_Company(), System::String::Empty);
+    ASSERT_EQ(doc->get_BuiltInDocumentProperties()->get_Title(), u"Quarterly report");
+    ASSERT_TRUE(doc->get_RemovePersonalInformation());
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExDocument, RemoveDocumentPersonalInformation)
+{
+    s_instance->RemoveDocumentPersonalInformation();
+}
+
+} // namespace gtest_test
+
+void ExDocument::RemoveAllDocumentInformation()
+{
+    //ExStart:RemoveAllDocumentInformation
+    //GistId:9d5c214992b3d914940d54f07c06d166
+    //ExFor:RemoveDocumentInformationType
+    //ExSummary:Shows how to keep all information or remove all supported categories from a document.
+    auto doc = System::MakeObject<Aspose::Words::Document>();
+    auto builder = System::MakeObject<Aspose::Words::DocumentBuilder>(doc);
+    builder->Writeln(u"Visible content.");
+    builder->get_Font()->set_Hidden(true);
+    builder->Writeln(u"Hidden content.");
+    doc->get_CustomDocumentProperties()->Add(u"Review status", System::String(u"Draft"));
+    
+    System::SharedPtr<Aspose::Words::Document> unchanged = doc->Clone();
+    unchanged->RemoveDocumentInformation(RemoveDocumentInformationType::None);
+    
+    doc->RemoveDocumentInformation(RemoveDocumentInformationType::All);
+    //ExEnd:RemoveAllDocumentInformation
+    
+    ASSERT_EQ(unchanged->get_CustomDocumentProperties()->get_Count(), 1);
+    ASSERT_TRUE(unchanged->get_Range()->get_Text()->Contains(u"Hidden content."));
+    ASSERT_EQ(doc->get_CustomDocumentProperties()->get_Count(), 0);
+    ASSERT_FALSE(doc->get_Range()->get_Text().Contains(u"Hidden content."));
+    ASSERT_TRUE(doc->get_Range()->get_Text()->Contains(u"Visible content."));
+}
+
+namespace gtest_test
+{
+
+TEST_F(ExDocument, RemoveAllDocumentInformation)
+{
+    s_instance->RemoveAllDocumentInformation();
 }
 
 } // namespace gtest_test
