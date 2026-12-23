@@ -1703,7 +1703,7 @@ void ExDocumentBuilder::InsertTableWithStyle()
     
     doc->ExpandTableStylesToDirectFormatting();
     
-    ASSERT_EQ(table->get_Style()->get_Name(), u"Medium Shading 1 Accent 1");
+    ASSERT_EQ(table->get_Style()->get_Name(), u"Medium Shading 1 - Accent 1");
     ASSERT_EQ(table->get_StyleOptions(), TableStyleOptions::FirstColumn | TableStyleOptions::RowBands | TableStyleOptions::FirstRow);
     ASSERT_EQ(ASPOSECPP_CHECKED_CAST(int32_t, table->get_FirstRow()->get_FirstCell()->get_CellFormat()->get_Shading()->get_BackgroundPatternColor().get_B()), 189);
     ASSERT_EQ(table->get_FirstRow()->get_FirstCell()->get_FirstParagraph()->get_Runs()->idx_get(0)->get_Font()->get_Color().ToArgb(), System::Drawing::Color::get_White().ToArgb());

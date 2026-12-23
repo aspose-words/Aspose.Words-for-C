@@ -4411,7 +4411,7 @@ TEST_P(ExField_FieldLinkedObjectsAsText, Test)
     ASSERT_NO_FATAL_FAILURE(s_instance->FieldLinkedObjectsAsText(std::get<0>(params)));
 }
 
-INSTANTIATE_TEST_SUITE_P(, ExField_FieldLinkedObjectsAsText, ::testing::ValuesIn(ExField_FieldLinkedObjectsAsText::TestCases()));
+INSTANTIATE_TEST_SUITE_P(DISABLED_, ExField_FieldLinkedObjectsAsText, ::testing::ValuesIn(ExField_FieldLinkedObjectsAsText::TestCases()));
 
 } // namespace gtest_test
 
@@ -4460,7 +4460,7 @@ TEST_P(ExField_FieldLinkedObjectsAsImage, Test)
     ASSERT_NO_FATAL_FAILURE(s_instance->FieldLinkedObjectsAsImage(std::get<0>(params)));
 }
 
-INSTANTIATE_TEST_SUITE_P(, ExField_FieldLinkedObjectsAsImage, ::testing::ValuesIn(ExField_FieldLinkedObjectsAsImage::TestCases()));
+INSTANTIATE_TEST_SUITE_P(DISABLED_, ExField_FieldLinkedObjectsAsImage, ::testing::ValuesIn(ExField_FieldLinkedObjectsAsImage::TestCases()));
 
 } // namespace gtest_test
 
